@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>连接插件服务器</title>
+<style>
+  :root { color-scheme: light dark }
+  body { margin: 1.25rem; font: 15px system-ui, sans-serif }
+  label { display: block; margin-bottom: .5rem }
+  input { box-sizing: border-box; width: 100%; padding: .5rem; font: inherit }
+  button { display: block; margin: 1rem 0 0 auto; padding: .4rem 1rem; font: inherit }
+</style>
+<form action="/__mapviewer/connect/submit" method="get">
+  <label for="address">插件服务器地址</label>
+  <input id="address" name="address" type="url" value="http://127.0.0.1:7788/" maxlength="2048" required autofocus>
+  <button type="submit">连接</button>
+</form>
+</html>

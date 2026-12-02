@@ -1,0 +1,179 @@
+/* 应用外壳布局：只负责"谁在哪"，不负责画地图。 */
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--page);
+  color: var(--ink);
+  font: var(--fs-body)/var(--lh) var(--font-ui);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; }
+
+.app { display: flex; flex-direction: column; height: 100%; }
+
+/* 顶栏 */
+.topbar {
+  height: var(--h-topbar); flex: 0 0 var(--h-topbar);
+  display: flex; align-items: center; gap: var(--s5);
+  padding: 0 var(--s4);
+  background: var(--bar-bg);
+  backdrop-filter: blur(var(--blur-bar));
+  border-bottom: 1px solid var(--line);
+  position: relative; z-index: var(--z-bar);
+}
+.brand { display: flex; align-items: center; gap: var(--s3); font-size: var(--fs-title); font-weight: 600; letter-spacing: .2px; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px rgba(74,222,128,.15); }
+.world { font-size: var(--fs-body); color: var(--muted); }
+.spacer { flex: 1; }
+.stat { display: flex; align-items: center; gap: var(--s2); font-size: var(--fs-body); color: var(--muted); font-variant-numeric: tabular-nums; }
+.stat b { color: var(--ink); font-weight: 500; }
+.sep { width: 1px; height: 16px; background: var(--rail); }
+
+.empty { padding: var(--s5) var(--s4); color: var(--muted); font-size: var(--fs-body); line-height: 1.7; }
+
+.iconbtn {
+  width: 28px; height: 28px; display: grid; place-items: center;
+  border: 0; border-radius: var(--r-ctl); background: transparent;
+  color: var(--muted); cursor: pointer;
+  transition: opacity var(--t-hover) var(--ease), background var(--t-hover) var(--ease);
+}
+.iconbtn:hover { opacity: .91; background: var(--accent-soft); color: var(--ink); }
+.iconbtn:active { opacity: .78; transition-duration: var(--t-press); transition-timing-function: var(--press-ease); }
+.iconbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* 游戏内时刻：拖动改天光（和客户端 ColorOfTheSkies 一致的昼夜曲线） */
+.timechip { display: flex; align-items: center; gap: 8px; padding: 0 10px; height: 28px; border-radius: var(--r-ctl); background: var(--surface); }
+.timechip input[type="range"] { width: 78px; height: 4px; appearance: none; border-radius: 2px; outline: none; cursor: pointer;
+  /* 0-24 点的天色：夜 → 黎明 → 白天 → 黄昏 → 夜（凌晨/深夜 #0b1020，正午 #9fd0f5） */
+  background: linear-gradient(90deg,#0b1020 0%,#0b1020 12%,#3a2a4a 17%,#f0a060 25%,#8fc4f0 34%,#9fd0f5 50%,#8fc4f0 66%,#f0a060 79%,#3a2a4a 86%,#0b1020 93%,#0b1020 100%); }
+.timechip input[type="range"]::-webkit-slider-thumb { appearance: none; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); border: 0; }
+.timechip input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.timechip b { font-size: var(--fs-meta); font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+.timechip .phase { font-size: 11px; color: var(--muted); min-width: 22px; }
+.timechip[data-phase="黎明"] input[type="range"]::-webkit-slider-thumb { background: #f0a060; }
+.timechip[data-phase="白天"] input[type="range"]::-webkit-slider-thumb { background: #ffd883; }
+.timechip[data-phase="黄昏"] input[type="range"]::-webkit-slider-thumb { background: #e07a5f; }
+.timechip[data-phase="夜晚"] input[type="range"]::-webkit-slider-thumb { background: #cfd6ff; }
+.timechip .syncbtn { font-size: 11px; line-height: 1; padding: 3px 6px; border-radius: 6px; border: 1px solid var(--rail);
+  background: transparent; color: var(--muted); cursor: pointer; }
+.timechip .syncbtn.on { color: var(--accent); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.timechip .syncbtn:hover { color: var(--ink); }
+.timechip.synced input[type="range"] { pointer-events: none; opacity: .55; }
+
+/* 背景亮度：只乘远景背景（地下图层/地狱），滑块从暗到亮 */
+.bgchip { gap: 6px; }
+.bgchip .phase { min-width: 0; }
+.bgchip input[type="range"] { width: 64px;
+  background: linear-gradient(90deg,#1b1f27 0%,#5a6070 50%,#dfe6f5 100%); }
+.bgchip input[type="range"]::-webkit-slider-thumb { background: #dfe6f5; }
+.bgchip b { min-width: 40px; text-align: right; }
+
+/* 主体：地图铺满，面板浮在上面 */
+.main { flex: 1; position: relative; min-height: 0; }
+.viewport { position: absolute; inset: 0; background: var(--canvas-bg); overflow: hidden; }
+.viewport canvas { display: block; width: 100%; height: 100%; }
+.viewport #map { position: absolute; inset: 0; }
+.viewport #ov { position: absolute; inset: 0; pointer-events: none; }
+
+.rail {
+  position: absolute; left: var(--gap-float); top: var(--gap-float); bottom: var(--gap-float);
+  z-index: var(--z-panel);
+  width: var(--w-rail); padding: var(--s3) 0;
+  display: flex; flex-direction: column; align-items: center; gap: var(--s2);
+  border: 1px solid var(--line); border-radius: var(--r-panel);
+  background: var(--panel-bg);
+  backdrop-filter: blur(var(--blur-panel));
+  box-shadow: var(--shadow-panel);
+}
+.rail .iconbtn { width: 38px; height: 38px; border-radius: var(--r-ctl); }
+.rail .iconbtn.on { background: var(--accent-soft); color: var(--ink); }
+.rail .grow { flex: 1; }
+
+.drawer {
+  position: absolute; right: var(--gap-float); top: var(--gap-float); bottom: var(--gap-float);
+  z-index: var(--z-panel);
+  width: var(--w-drawer);
+  display: flex; flex-direction: column; min-width: 0;
+  border: 1px solid var(--line); border-radius: var(--r-panel);
+  background: var(--panel-bg);
+  backdrop-filter: blur(var(--blur-panel));
+  box-shadow: var(--shadow-panel);
+}
+.drawer header { height: 42px; display: flex; align-items: center; gap: var(--s3); padding: 0 var(--s4); border-bottom: 1px solid var(--line); }
+.tabs { display: flex; gap: 2px; padding: 2px; border-radius: var(--r-ctl); background: rgba(255,255,255,.06); }
+.tab { border: 0; background: transparent; color: var(--muted); font-size: var(--fs-body); padding: var(--s1) 10px; border-radius: 6px; cursor: pointer; transition: background var(--t-hover) var(--ease); }
+.tab.on { background: rgba(255,255,255,.12); color: var(--ink); }
+.list { overflow: auto; padding: var(--s3); }
+.row { display: flex; align-items: center; gap: 10px; padding: var(--s3); border-radius: var(--r-ctl); cursor: pointer; transition: background var(--t-hover) var(--ease); }
+.row:hover { background: rgba(255,255,255,.06); }
+.row.dead .nm { opacity: .5; }
+.av { width: 28px; height: 28px; border-radius: var(--r-ctl); display: grid; place-items: center; font-size: var(--fs-body); font-weight: 600; background: rgba(255,255,255,.10); border: 1px solid var(--line-strong); }
+.who { flex: 1; min-width: 0; }
+.nm { font-size: var(--fs-body); }
+.sub { font-size: var(--fs-meta); color: var(--muted); font-variant-numeric: tabular-nums; }
+.hp { width: 96px; height: 3px; border-radius: var(--r-pill); background: rgba(255,255,255,.12); overflow: hidden; }
+.hp i { display: block; height: 100%; background: var(--ok); }
+
+/* 视口浮动层 */
+.coords {
+  position: absolute; left: calc(var(--w-rail) + var(--gap-float) * 2); bottom: var(--gap-float);
+  display: flex; align-items: center; gap: var(--s2);
+  padding: var(--s2) 10px; border-radius: var(--r-chip);
+  background: var(--chip-bg); backdrop-filter: blur(var(--blur-chip));
+  border: 1px solid var(--line-strong);
+  font-size: var(--fs-meta); color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.coords b { color: var(--ink); font-weight: 500; }
+.chips { position: absolute; right: calc(var(--w-drawer) + var(--gap-float) * 2); top: var(--gap-float); display: flex; gap: var(--s2); }
+.chip {
+  display: flex; align-items: center; gap: var(--s2);
+  padding: 5px 9px; border-radius: var(--r-pill);
+  background: var(--chip-bg); backdrop-filter: blur(var(--blur-chip));
+  border: 1px solid var(--line-strong);
+  font-size: var(--fs-meta); color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.chip .k { width: 6px; height: 6px; border-radius: 2px; }
+
+/* 状态栏 */
+.statusbar {
+  height: var(--h-statusbar); flex: 0 0 var(--h-statusbar);
+  display: flex; align-items: center; gap: var(--s4);
+  padding: 0 var(--s4);
+  background: var(--bar-bg); backdrop-filter: blur(var(--blur-bar));
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-meta); color: var(--muted); font-variant-numeric: tabular-nums;
+  position: relative; z-index: var(--z-bar);
+}
+/* 服务器面板（TShock REST） */
+.restbox { display: flex; flex-direction: column; gap: 6px; padding: var(--s3) var(--s3) var(--s4); border-bottom: 1px solid var(--line); }
+.restbox label { display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-meta); color: var(--muted); }
+.restbox input {
+  height: 26px; padding: 0 8px; font: inherit; font-size: var(--fs-meta);
+  color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line-strong); border-radius: var(--r-ctl); outline: none;
+}
+.restbox input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.restrow { display: flex; align-items: center; gap: 6px; padding: 2px var(--s3); }
+.restrow .who { flex: 1; min-width: 0; }
+.btn {
+  height: 26px; padding: 0 10px; border-radius: var(--r-ctl); cursor: pointer;
+  border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+  font-size: var(--fs-meta); transition: opacity var(--t-hover) var(--ease), background var(--t-hover) var(--ease);
+}
+.btn:hover { opacity: .91; }
+.btn:active { opacity: .78; }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn.mini { height: 22px; padding: 0 7px; font-size: var(--fs-meta); }
+.btn.ghost { background: transparent; color: var(--muted); }
+.restcard {
+  display: grid; grid-template-columns: 56px 1fr; gap: 4px 10px;
+  padding: var(--s3) var(--s4); font-size: var(--fs-meta);
+  border-bottom: 1px solid var(--line);
+}
+.restcard .k { color: var(--muted); }
+.restcard .v { color: var(--ink); font-variant-numeric: tabular-nums; }
+.restsub { padding: var(--s3) var(--s4) 2px; font-size: var(--fs-meta); color: var(--muted); }
+.restlog { padding: var(--s3) var(--s4); display: flex; flex-direction: column; gap: 3px; }
+.restline { font-size: var(--fs-meta); color: var(--muted); font-variant-numeric: tabular-nums; }
+.restline.bad { color: #f08a7a; }

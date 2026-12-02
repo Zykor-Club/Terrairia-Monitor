@@ -1,0 +1,112 @@
+/* ============================================================================
+   MapViewer 设计令牌 · 主题 E「亚克力悬浮」
+   ---------------------------------------------------------------------------
+   唯一外观（用户 2026-11-28 定稿）。改外观只改这个文件，组件里不写死颜色。
+   性能铁律：毛玻璃只允许出现在「小面积悬浮层」上（侧栏 60px、抽屉 344px、
+   顶栏 44px、胶囊 chip）。禁止给全屏遮罩加 backdrop-filter——实测
+   360×700 面板零损耗、760×700 掉到 45fps（见 docs/04 第 6 节）。
+   低配/远程桌面：<html data-perf="low"> 一键关玻璃，布局不变。
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* —— 底色：地图是主角，UI 一律半透明 —— */
+  --page: #0e0f13;
+  --canvas-bg: #101014;
+  --bar-bg: rgba(18, 18, 22, 0.68);
+  --panel-bg: rgba(24, 24, 30, 0.55);
+  --chip-bg: rgba(20, 20, 26, 0.55);
+  --raised: rgba(40, 40, 48, 0.78);
+
+  /* —— 文字 —— */
+  --ink: #f2f3f7;
+  --muted: #a0a4b3;
+  --faint: rgba(242, 243, 247, 0.55);
+
+  /* —— 描边与分隔 —— */
+  --line: rgba(255, 255, 255, 0.10);
+  --line-strong: rgba(255, 255, 255, 0.15);
+  --rail: rgba(255, 255, 255, 0.12);
+
+  /* —— 强调色（蓝紫，只用于选中/在线/血量条） —— */
+  --accent: #7aa2ff;
+  --accent-soft: rgba(122, 162, 255, 0.16);
+  --on-accent: #0b1020;
+  --ok: #4ade80;
+  --warn: #fbbf24;
+  --danger: #f87171;
+
+  /* —— 毛玻璃三档（面积越大档位越低） —— */
+  --blur-bar: 18px;    /* 顶栏/状态栏：44px 高 */
+  --blur-panel: 20px;  /* 侧栏/抽屉：60 / 344 宽 */
+  --blur-chip: 14px;   /* 坐标、状态胶囊 */
+
+  /* —— 圆角 —— */
+  --r-chip: 10px;
+  --r-ctl: 8px;
+  --r-panel: 14px;
+  --r-pill: 999px;
+
+  /* —— 阴影：悬浮层要"浮起来"，只给面板 —— */
+  --shadow-panel: 0 8px 32px rgba(0, 0, 0, 0.45);
+  --shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.35);
+
+  /* —— 布局尺寸（评审时按这套走） —— */
+  --h-topbar: 44px;
+  --h-statusbar: 28px;
+  --w-rail: 60px;
+  --w-drawer: 344px;
+  --gap-float: 12px;
+
+  /* —— 间距刻度 —— */
+  --s1: 4px;
+  --s2: 6px;   /* 图标间隙 */
+  --s3: 8px;
+  --s4: 12px;
+  --s5: 16px;
+  --s6: 24px;
+
+  /* —— 字体 —— */
+  --font-ui: "Inter", "Noto Sans SC", "Microsoft YaHei UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+  --fs-title: 13px;
+  --fs-body: 12px;
+  --fs-meta: 11px;
+  --lh: 1.5;
+
+  /* —— 动效（ui-moments 同款曲线） —— */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --spring: cubic-bezier(0.3, 1.45, 0.5, 1);
+  --press-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --t-hover: 120ms;
+  --t-press: 45ms;
+  --t-panel: 220ms;
+
+  /* —— 层级 —— */
+  --z-canvas: 0;
+  --z-overlay: 5;    /* 视口内浮动（坐标、chips） */
+  --z-panel: 10;     /* 侧栏、抽屉 */
+  --z-bar: 20;       /* 顶栏、状态栏 */
+  --z-modal: 100;
+}
+
+/* 低配 / 远程桌面 / 用户偏好：关玻璃，改不透明底。布局尺寸不变，所以不会"跳版"。 */
+:root[data-perf="low"] {
+  --bar-bg: #14151a;
+  --panel-bg: #16171c;
+  --chip-bg: #16171c;
+  --raised: #23242b;
+  --blur-bar: 0px;
+  --blur-panel: 0px;
+  --blur-chip: 0px;
+}
+
+/* 系统级减少动效：只留透明度变化 */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-hover: 0ms;
+    --t-press: 0ms;
+    --t-panel: 0ms;
+  }
+}

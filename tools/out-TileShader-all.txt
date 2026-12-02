@@ -1,0 +1,1434 @@
+== MapViewer/tools/out-TileShader.cso  params=8 techs=1 objects=46 small=0 large=45
+-- effect params (uniforms):
+  ? type=10 class=4 sampler
+  ? type=3 class=0
+  ? type=3 class=0
+  ? type=3 class=0
+  ? type=3 class=0
+  ? type=3 class=0
+  ? type=3 class=0
+  ? type=1 class=0
+
+== technique Technique1 (45 passes)
+  -- pass Pass1
+    <ps obj1 220B>
+    // ps_2_0
+    dcl_0 900f0000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    mul r0.xyzw, r0.xyzw, v0.xyzw
+    mov oDepth.xyzw, r0.xyzw
+    end
+  -- pass Pass2
+    <ps obj2 348B>
+    // ps_2_0
+    dcl_0 900f0000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    max r1.x, r0, r0.y
+    min r1.y, r0.y, r0
+    add r1.w, -r0.z, r1
+    mov r1.z, r0.z
+    cmp r2.x, r1.w, r1, r1.z
+    cmp r2.y, r1.w, r1.z, r1
+    min r0.yz, r2.y, r1.y
+    mov r0.x, r2
+    mul r0.xyzw, r0.xyzw, v0.xyzw
+    mov oDepth.xyzw, r0.xyzw
+    end
+  -- pass Pass3
+    <ps obj3 428B>
+    // ps_2_0
+    def c0, 0.500000, 0.000000, 0.000000, 0.000000
+    dcl_0 900f0000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    max r1.x, r0, r0.y
+    min r1.y, r0.y, r0
+    add r1.w, -r0.z, r1
+    mov r1.z, r0.z
+    cmp r0.x, r1.w, r1, r1.z
+    cmp r0.y, r1.w, r1.z, r1
+    min r2.w, r0.y, r1.y
+    add r1.x, r0, r2.w
+    mov r0.z, r2.w
+    mul r0.y, r1, v0.y
+    mov r1.xzw, v0.xyzw
+    mov r1.y, c0
+    mul r0.xyzw, r0.xyzw, r1.xyzw
+    mov oDepth.xyzw, r0.xyzw
+    end
+  -- pass Pass4
+    <ps obj4 348B>
+    // ps_2_0
+    dcl_0 900f0000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    max r1.x, r0, r0.y
+    min r1.y, r0.y, r0
+    add r1.w, -r0.z, r1
+    mov r1.z, r0.z
+    cmp r2.x, r1.w, r1, r1.z
+    cmp r2.y, r1.w, r1.z, r1
+    min r0.z, r2.y, r1.y
+    mov r0.xy, r2
+    mul r0.xyzw, r0.xyzw, v0.xyzw
+    mov oDepth.xyzw, r0.xyzw
+    end
+  -- pass Pass5
+    <ps obj5 428B>
+    // ps_2_0
+    def c0, 0.500000, 0.000000, 0.000000, 0.000000
+    dcl_0 900f0000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    max r1.x, r0, r0.y
+    min r1.y, r0.y, r0
+    add r1.w, -r0.z, r1
+    mov r1.z, r0.z
+    cmp r2.x, r1.w, r1, r1.z
+    cmp r2.y, r1.w, r1.z, r1
+    min r0.z, r2.y, r1.y
+    add r1.x, r2, r0.z
+    mov r0.y, r2
+    mul r0.x, r1, v0
+    mov r1.x, c0
+    mov r1.yzw, v0.xyzw
+    mul r0.xyzw, r0.xyzw, r1.xyzw
+    mov oDepth.xyzw, r0.xyzw
+    end
+  -- pass Pass6
+    <ps obj6 348B>
+    // ps_2_0
+    dcl_0 900f0000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    max r1.x, r0, r0.y
+    min r1.y, r0.y, r0
+    add r1.w, -r0.z, r1
+    mov r1.z, r0.z
+    cmp r2.x, r1.w, r1, r1.z
+    cmp r2.y, r1.w, r1.z, r1
+    min r0.xz, r2.y, r1.y
+    mov r0.y, r2
+    mul r0.xyzw, r0.xyzw, v0.xyzw
+    mov oDepth.xyzw, r0.xyzw
+    end
+  -- pass Pass7
+    <ps obj7 428B>
+    // ps_2_0
+    def c0, 0.500000, 0.000000, 0.000000, 0.000000
+    dcl_0 900f0000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    max r1.x, r0, r0.y
+    min r1.y, r0.y, r0
+    add r1.w, -r0.z, r1
+    mov r1.z, r0.z
+    cmp r2.x, r1.w, r1, r1.z
+    cmp r2.y, r1.w, r1.z, r1
+    min r0.x, r2.y, r1.y
+    add r1.x, r2, r0
+    mov r0.y, r2
+    mul r0.z, r1, v0.z
+    mov r1.xyw, v0.xyzw
+    mov r1.z, c0
+    mul r0.xyzw, r0.xyzw, r1.xyzw
+    mov oDepth.xyzw, r0.xyzw
+    end
+  -- pass Pass8
+    <ps obj8 348B>
+    // ps_2_0
+    dcl_0 900f0000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    max r1.x, r0, r0.y
+    min r1.y, r0.y, r0
+    add r1.w, -r0.z, r1
+    mov r1.z, r0.z
+    cmp r2.x, r1.w, r1, r1.z
+    cmp r2.y, r1.w, r1.z, r1
+    min r0.x, r2.y, r1.y
+    mov r0.yz, r2
+    mul r0.xyzw, r0.xyzw, v0.xyzw
+    mov oDepth.xyzw, r0.xyzw
+    end
+  -- pass Pass9
+    <ps obj9 428B>
+    // ps_2_0
+    def c0, 0.500000, 0.000000, 0.000000, 0.000000
+    dcl_0 900f0000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    max r1.x, r0, r0.y
+    min r1.y, r0.y, r0
+    add r1.w, -r0.z, r1
+    mov r1.z, r0.z
+    cmp r2.x, r1.w, r1, r1.z
+    cmp r2.y, r1.w, r1.z, r1
+    min r0.x, r2.y, r1.y
+    add r1.x, r2, r0
+    mov r0.z, r2
+    mul r0.y, r1, v0.y
+    mov r1.xzw, v0.xyzw
+    mov r1.y, c0
+    mul r0.xyzw, r0.xyzw, r1.xyzw
+    mov oDepth.xyzw, r0.xyzw
+    end
+  -- pass Pass10
+    <ps obj10 348B>
+    // ps_2_0
+    dcl_0 900f0000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    max r1.x, r0, r0.y
+    min r1.y, r0.y, r0
+    add r1.w, -r0.z, r1
+    mov r1.z, r0.z
+    cmp r2.x, r1.w, r1, r1.z
+    cmp r2.y, r1.w, r1.z, r1
+    min r0.xy, r2.y, r1.y
+    mov r0.z, r2
+    mul r0.xyzw, r0.xyzw, v0.xyzw
+    mov oDepth.xyzw, r0.xyzw
+    end
+  -- pass Pass11
+    <ps obj11 428B>
+    // ps_2_0
+    def c0, 0.500000, 0.000000, 0.000000, 0.000000
+    dcl_0 900f0000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    max r1.x, r0, r0.y
+    min r1.y, r0.y, r0
+    add r1.w, -r0.z, r1
+    mov r1.z, r0.z
+    cmp r2.x, r1.w, r1, r1.z
+    cmp r2.y, r1.w, r1.z, r1
+    min r0.y, r2.y, r1.y
+    add r1.x, r2, r0.y
+    mov r0.z, r2
+    mul r0.x, r1, v0
+    mov r1.x, c0
+    mov r1.yzw, v0.xyzw
+    mul r0.xyzw, r0.xyzw, r1.xyzw
+    mov oDepth.xyzw, r0.xyzw
+    end
+  -- pass Pass12
+    <ps obj12 348B>
+    // ps_2_0
+    dcl_0 900f0000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    max r1.x, r0, r0.y
+    min r1.y, r0.y, r0
+    add r1.w, -r0.z, r1
+    mov r1.z, r0.z
+    cmp r2.x, r1.w, r1, r1.z
+    cmp r2.y, r1.w, r1.z, r1
+    min r0.y, r2.y, r1.y
+    mov r0.xz, r2
+    mul r0.xyzw, r0.xyzw, v0.xyzw
+    mov oDepth.xyzw, r0.xyzw
+    end
+  -- pass Pass13
+    <ps obj13 428B>
+    // ps_2_0
+    def c0, 0.500000, 0.000000, 0.000000, 0.000000
+    dcl_0 900f0000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    max r1.x, r0, r0.y
+    min r1.y, r0.y, r0
+    add r1.w, -r0.z, r1
+    mov r1.z, r0.z
+    cmp r0.x, r1.w, r1, r1.z
+    cmp r0.y, r1.w, r1.z, r1
+    min r2.w, r0.y, r1.y
+    add r1.x, r0, r2.w
+    mov r0.y, r2.w
+    mul r0.z, r1, v0.z
+    mov r1.xyw, v0.xyzw
+    mov r1.z, c0
+    mul r0.xyzw, r0.xyzw, r1.xyzw
+    mov oDepth.xyzw, r0.xyzw
+    end
+  -- pass Pass14
+    <ps obj14 376B>
+    // ps_2_0
+    def c0, 0.400000, 0.000000, 0.000000, 0.000000
+    dcl_0 900f0000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    max r1.x, r0, r0.y
+    min r1.y, r0.y, r0
+    add r1.w, -r0.z, r1
+    mov r1.z, r0.z
+    cmp r0.x, r1.w, r1, r1.z
+    cmp r0.y, r1.w, r1.z, r1
+    min r2.w, r0.y, r1.y
+    mul r0.yz, r2.w, c0
+    mul r0.xyzw, r0.xyzw, v0.xyzw
+    mov oDepth.xyzw, r0.xyzw
+    end
+  -- pass Pass15
+    <ps obj15 436B>
+    // ps_2_0
+    def c0, 0.400000, 0.500000, 0.000000, 0.000000
+    dcl_0 900f0000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    max r1.x, r0, r0.y
+    min r1.y, r0.y, r0
+    add r1.w, -r0.z, r1
+    mov r1.z, r0.z
+    cmp r0.x, r1.w, r1, r1.z
+    cmp r0.y, r1.w, r1.z, r1
+    min r2.w, r0.y, r1.y
+    mad r1.x, r2.w, c0, r0
+    mul r0.z, r2.w, c0
+    mul r0.y, r1, v0.y
+    mov r1.xzw, v0.xyzw
+    mov r1.y, c0.y
+    mul r0.xyzw, r0.xyzw, r1.xyzw
+    mov oDepth.xyzw, r0.xyzw
+    end
+  -- pass Pass16
+    <ps obj16 412B>
+    // ps_2_0
+    def c0, 0.400000, 0.000000, 0.000000, 0.000000
+    dcl_0 900f0000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    max r1.x, r0, r0.y
+    min r1.y, r0.y, r0
+    add r1.w, -r0.z, r1
+    mov r1.z, r0.z
+    cmp r2.x, r1.w, r1, r1.z
+    cmp r2.y, r1.w, r1.z, r1
+    min r3.w, r2.y, r1.y
+    mov r0.xy, r2
+    mul r0.z, r3.w, v0.z
+    mov r1.xyw, v0.xyzw
+    mov r1.z, c0
+    mul r0.xyzw, r0.xyzw, r1.xyzw
+    mov oDepth.xyzw, r0.xyzw
+    end
+  -- pass Pass17
+    <ps obj17 448B>
+    // ps_2_0
+    def c0, 0.400000, 0.500000, 0.000000, 0.000000
+    dcl_0 900f0000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    max r1.x, r0, r0.y
+    min r1.y, r0.y, r0
+    add r1.w, -r0.z, r1
+    mov r1.z, r0.z
+    cmp r2.x, r1.w, r1, r1.z
+    cmp r2.y, r1.w, r1.z, r1
+    min r3.w, r2.y, r1.y
+    mad r1.x, r3.w, c0, r2
+    mul r0.z, r3.w, c0
+    mov r0.y, r2
+    mul r0.x, r1, v0
+    mov r1.x, c0.y
+    mov r1.yzw, v0.xyzw
+    mul r0.xyzw, r0.xyzw, r1.xyzw
+    mov oDepth.xyzw, r0.xyzw
+    end
+  -- pass Pass18
+    <ps obj18 388B>
+    // ps_2_0
+    def c0, 0.400000, 0.000000, 0.000000, 0.000000
+    dcl_0 900f0000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    max r1.x, r0, r0.y
+    min r1.y, r0.y, r0
+    add r1.w, -r0.z, r1
+    mov r1.z, r0.z
+    cmp r2.x, r1.w, r1, r1.z
+    cmp r2.y, r1.w, r1.z, r1
+    min r3.w, r2.y, r1.y
+    mov r0.y, r2
+    mul r0.xz, r3.w, c0
+    mul r0.xyzw, r0.xyzw, v0.xyzw
+    mov oDepth.xyzw, r0.xyzw
+    end
+  -- pass Pass19
+    <ps obj19 448B>
+    // ps_2_0
+    def c0, 0.400000, 0.500000, 0.000000, 0.000000
+    dcl_0 900f0000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    max r1.x, r0, r0.y
+    min r1.y, r0.y, r0
+    add r1.w, -r0.z, r1
+    mov r1.z, r0.z
+    cmp r2.x, r1.w, r1, r1.z
+    cmp r2.y, r1.w, r1.z, r1
+    min r3.w, r2.y, r1.y
+    mad r1.x, r3.w, c0, r2
+    mul r0.x, r3.w, c0
+    mov r0.y, r2
+    mul r0.z, r1, v0.z
+    mov r1.xyw, v0.xyzw
+    mov r1.z, c0.y
+    mul r0.xyzw, r0.xyzw, r1.xyzw
+    mov oDepth.xyzw, r0.xyzw
+    end
+  -- pass Pass20
+    <ps obj20 412B>
+    // ps_2_0
+    def c0, 0.400000, 0.000000, 0.000000, 0.000000
+    dcl_0 900f0000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    max r1.x, r0, r0.y
+    min r1.y, r0.y, r0
+    add r1.w, -r0.z, r1
+    mov r1.z, r0.z
+    cmp r2.x, r1.w, r1, r1.z
+    cmp r2.y, r1.w, r1.z, r1
+    min r3.w, r2.y, r1.y
+    mov r0.yz, r2
+    mul r0.x, r3.w, v0
+    mov r1.x, c0
+    mov r1.yzw, v0.xyzw
+    mul r0.xyzw, r0.xyzw, r1.xyzw
+    mov oDepth.xyzw, r0.xyzw
+    end
+  -- pass Pass21
+    <ps obj21 448B>
+    // ps_2_0
+    def c0, 0.400000, 0.500000, 0.000000, 0.000000
+    dcl_0 900f0000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    max r1.x, r0, r0.y
+    min r1.y, r0.y, r0
+    add r1.w, -r0.z, r1
+    mov r1.z, r0.z
+    cmp r2.x, r1.w, r1, r1.z
+    cmp r2.y, r1.w, r1.z, r1
+    min r3.w, r2.y, r1.y
+    mad r1.x, r3.w, c0, r2
+    mul r0.x, r3.w, c0
+    mov r0.z, r2
+    mul r0.y, r1, v0.y
+    mov r1.xzw, v0.xyzw
+    mov r1.y, c0.y
+    mul r0.xyzw, r0.xyzw, r1.xyzw
+    mov oDepth.xyzw, r0.xyzw
+    end
+  -- pass Pass22
+    <ps obj22 388B>
+    // ps_2_0
+    def c0, 0.400000, 0.000000, 0.000000, 0.000000
+    dcl_0 900f0000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    max r1.x, r0, r0.y
+    min r1.y, r0.y, r0
+    add r1.w, -r0.z, r1
+    mov r1.z, r0.z
+    cmp r2.x, r1.w, r1, r1.z
+    cmp r2.y, r1.w, r1.z, r1
+    min r3.w, r2.y, r1.y
+    mov r0.z, r2
+    mul r0.xy, r3.w, c0
+    mul r0.xyzw, r0.xyzw, v0.xyzw
+    mov oDepth.xyzw, r0.xyzw
+    end
+  -- pass Pass23
+    <ps obj23 448B>
+    // ps_2_0
+    def c0, 0.400000, 0.500000, 0.000000, 0.000000
+    dcl_0 900f0000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    max r1.x, r0, r0.y
+    min r1.y, r0.y, r0
+    add r1.w, -r0.z, r1
+    mov r1.z, r0.z
+    cmp r2.x, r1.w, r1, r1.z
+    cmp r2.y, r1.w, r1.z, r1
+    min r3.w, r2.y, r1.y
+    mad r1.x, r3.w, c0, r2
+    mul r0.y, r3.w, c0
+    mov r0.z, r2
+    mul r0.x, r1, v0
+    mov r1.x, c0.y
+    mov r1.yzw, v0.xyzw
+    mul r0.xyzw, r0.xyzw, r1.xyzw
+    mov oDepth.xyzw, r0.xyzw
+    end
+  -- pass Pass24
+    <ps obj24 412B>
+    // ps_2_0
+    def c0, 0.400000, 0.000000, 0.000000, 0.000000
+    dcl_0 900f0000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    max r1.x, r0, r0.y
+    min r1.y, r0.y, r0
+    add r1.w, -r0.z, r1
+    mov r1.z, r0.z
+    cmp r2.x, r1.w, r1, r1.z
+    cmp r2.y, r1.w, r1.z, r1
+    min r3.w, r2.y, r1.y
+    mov r0.xz, r2
+    mul r0.y, r3.w, v0.y
+    mov r1.xzw, v0.xyzw
+    mov r1.y, c0
+    mul r0.xyzw, r0.xyzw, r1.xyzw
+    mov oDepth.xyzw, r0.xyzw
+    end
+  -- pass Pass25
+    <ps obj25 436B>
+    // ps_2_0
+    def c0, 0.400000, 0.500000, 0.000000, 0.000000
+    dcl_0 900f0000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    max r1.x, r0, r0.y
+    min r1.y, r0.y, r0
+    add r1.w, -r0.z, r1
+    mov r1.z, r0.z
+    cmp r0.x, r1.w, r1, r1.z
+    cmp r0.y, r1.w, r1.z, r1
+    min r2.w, r0.y, r1.y
+    mad r1.x, r2.w, c0, r0
+    mul r0.y, r2.w, c0
+    mul r0.z, r1, v0.z
+    mov r1.xyw, v0.xyzw
+    mov r1.z, c0.y
+    mul r0.xyzw, r0.xyzw, r1.xyzw
+    mov oDepth.xyzw, r0.xyzw
+    end
+  -- pass Pass26
+    <ps obj26 392B>
+    // ps_2_0
+    def c0, 0.150000, 0.000000, 0.000000, 0.000000
+    dcl_0 900f0000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    max r1.x, r0, r0.y
+    min r1.y, r0.y, r0
+    add r1.w, -r0.z, r1
+    mov r1.z, r0.z
+    cmp r2.x, r1.w, r1, r1.z
+    cmp r2.y, r1.w, r1.z, r1
+    min r3.w, r2.y, r1.y
+    add r1.x, r2, r3.w
+    mul r0.xyz, r1, c0
+    mul r0.xyzw, r0.xyzw, v0.xyzw
+    mov oDepth.xyzw, r0.xyzw
+    end
+  -- pass Pass27
+    <ps obj27 488B>
+    // ps_2_0
+    def c0, 0.500000, 2.000000, 0.000000, 0.000000
+    def c1, 3.000000, 7.000000, 0.100000, 0.000000
+    dcl_0 900f0000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    max r1.x, r0, r0.y
+    min r1.y, r0.y, r0
+    add r1.w, -r0.z, r1
+    mov r1.z, r0.z
+    cmp r2.x, r1.w, r1, r1.z
+    cmp r2.y, r1.w, r1.z, r1
+    min r3.w, r2.y, r1.y
+    mul r1.x, r3.w, c1
+    add r1.y, r2, r3.w
+    mad r1.x, r2, c1.y, r1
+    mul r1.x, r1, c1.z
+    mad r1.y, r1.y, -c0, c0.y
+    mul r0.xyz, r1, r1.y
+    mul r0.xyzw, r0.xyzw, v0.xyzw
+    mov oDepth.xyzw, r0.xyzw
+    end
+  -- pass Pass28
+    <ps obj28 392B>
+    // ps_2_0
+    def c0, 0.500000, 0.000000, 0.000000, 0.000000
+    dcl_0 900f0000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    max r1.x, r0, r0.y
+    min r1.y, r0.y, r0
+    add r1.w, -r0.z, r1
+    mov r1.z, r0.z
+    cmp r2.x, r1.w, r1, r1.z
+    cmp r2.y, r1.w, r1.z, r1
+    min r3.w, r2.y, r1.y
+    add r1.x, r2, r3.w
+    mul r0.xyz, r1, c0
+    mul r0.xyzw, r0.xyzw, v0.xyzw
+    mov oDepth.xyzw, r0.xyzw
+    end
+  -- pass Pass29
+    <ps obj29 1296B>
+    // ps_2_0
+    def c6, 6.000000, 2.000000, 4.000000, 0.166667
+    def c7, 1.000000, 0.000000, 0.000000, 0.000000
+    dcl_0 900f0000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    min r1.w, r0.z, r0.y
+    min r2.w, r1.w, r0
+    max r1.x, r0.y, r0.z
+    max r2.x, r0, r1
+    add r1.x, -r2.w, r2
+    rcp r1.y, r1
+    add r3.xyz, -r0.zxyw, r2
+    mul r2.yzw, r1.y, r3.wzyx
+    mad r3.x, r3, r1.y, -r2.y
+    mad r3.y, r3.y, r1.y, -r2.w
+    mad r3.z, r3.z, r1.y, -r2.z
+    add r1.yzw, r3.wzyx, c6.wzyx
+    add r2.yzw, r0.wzyx, -r2
+    rcp r2.x, r2
+    mul r3.y, r1, r2
+    mul r1.x, r1, r1
+    cmp r2.xyz, r2.wzyx, c7, c7.y
+    mul r1.yzw, r1.xyzw, r2.wzyx
+    max r2.x, r1.y, r1.w
+    max r3.z, r1.z, r2
+    mul r1.y, r3.z, c6.w
+    frc r3.x, r1.y
+    cmp r1.xy, -r1, c7.y, r3.xyzw
+    add r1.z, -r1.y, c3
+    cmp r1.z, r1.z, c7, c7.y
+    add r1.y, r1.y, -c2
+    add r1.x, r1, c4
+    cmp r1.y, r1.y, r1.z, c7.y
+    abs r1.z, r1
+    frc r1.z, r1.z
+    cmp r1.x, r1, r1.z, -r1.z
+    add r1.z, -r1, c1
+    add r1.x, r1, -c0
+    cmp r1.y, r1.z, r1.y, c7.y
+    cmp r1.x, r1, r1.y, c7.y
+    cmp r1.y, -r1, c7, c7.y
+    cmp r1.x, -c5, r1, r1.y
+    max r2.x, r0, r0.y
+    min r2.y, r0.y, r0
+    add r2.w, -r0.z, r2
+    mov r2.z, r0.z
+    cmp r3.x, r2.w, r2, r2.z
+    cmp r3.y, r2.w, r2.z, r2
+    min r4.yz, r3.y, r2.y
+    mov r4.x, r3
+    cmp r0.xyz, -r1, r0.xyzw, r4.xyzw
+    mul r0.xyzw, r0.xyzw, v0.xyzw
+    mov oDepth.xyzw, r0.xyzw
+    end
+    // symbols: c0=leafMinHue c1=leafMaxHue c2=leafMinSat c3=leafMaxSat c4=leafHueTestOffset c5=invertSpecialGroupResult
+  -- pass Pass30
+    <ps obj30 1328B>
+    // ps_2_0
+    def c6, 6.000000, 2.000000, 4.000000, 0.166667
+    def c7, 1.000000, 0.000000, 0.500000, 0.000000
+    dcl_0 900f0000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    min r1.w, r0.z, r0.y
+    min r2.w, r1.w, r0
+    max r1.x, r0.y, r0.z
+    max r2.x, r0, r1
+    add r1.x, -r2.w, r2
+    rcp r1.y, r1
+    add r3.xyz, -r0.zxyw, r2
+    mul r2.yzw, r1.y, r3.wzyx
+    mad r3.x, r3, r1.y, -r2.y
+    mad r3.y, r3.y, r1.y, -r2.w
+    mad r3.z, r3.z, r1.y, -r2.z
+    add r1.yzw, r3.wzyx, c6.wzyx
+    add r2.yzw, r0.wzyx, -r2
+    rcp r2.x, r2
+    mul r3.y, r1, r2
+    mul r1.x, r1, r1
+    cmp r2.xyz, r2.wzyx, c7, c7.y
+    mul r1.yzw, r1.xyzw, r2.wzyx
+    max r2.x, r1.y, r1.w
+    max r3.z, r1.z, r2
+    mul r1.y, r3.z, c6.w
+    frc r3.x, r1.y
+    cmp r1.xy, -r1, c7.y, r3.xyzw
+    add r1.z, -r1.y, c3
+    cmp r1.z, r1.z, c7, c7.y
+    add r1.y, r1.y, -c2
+    add r1.x, r1, c4
+    cmp r1.y, r1.y, r1.z, c7.y
+    abs r1.z, r1
+    frc r1.z, r1.z
+    cmp r1.x, r1, r1.z, -r1.z
+    add r1.z, -r1, c1
+    add r1.x, r1, -c0
+    cmp r1.y, r1.z, r1.y, c7.y
+    cmp r1.x, r1, r1.y, c7.y
+    cmp r1.y, -r1, c7, c7.y
+    cmp r1.x, -c5, r1, r1.y
+    max r2.x, r0, r0.y
+    min r2.y, r0.y, r0
+    add r2.w, -r0.z, r2
+    mov r2.z, r0.z
+    cmp r3.x, r2.w, r2, r2.z
+    cmp r3.y, r2.w, r2.z, r2
+    min r1.y, r3.y, r2.y
+    add r3.w, r3, r1.y
+    mov r3.z, r1.y
+    mul r3.y, r3.w, c7.z
+    cmp r0.xyz, -r1, r0.xyzw, r3.xyzw
+    mul r0.xyzw, r0.xyzw, v0.xyzw
+    mov oDepth.xyzw, r0.xyzw
+    end
+    // symbols: c0=leafMinHue c1=leafMaxHue c2=leafMinSat c3=leafMaxSat c4=leafHueTestOffset c5=invertSpecialGroupResult
+  -- pass Pass31
+    <ps obj31 1296B>
+    // ps_2_0
+    def c6, 6.000000, 2.000000, 4.000000, 0.166667
+    def c7, 1.000000, 0.000000, 0.000000, 0.000000
+    dcl_0 900f0000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    min r1.w, r0.z, r0.y
+    min r2.w, r1.w, r0
+    max r1.x, r0.y, r0.z
+    max r2.x, r0, r1
+    add r1.x, -r2.w, r2
+    rcp r1.y, r1
+    add r3.xyz, -r0.zxyw, r2
+    mul r2.yzw, r1.y, r3.wzyx
+    mad r3.x, r3, r1.y, -r2.y
+    mad r3.y, r3.y, r1.y, -r2.w
+    mad r3.z, r3.z, r1.y, -r2.z
+    add r1.yzw, r3.wzyx, c6.wzyx
+    add r2.yzw, r0.wzyx, -r2
+    rcp r2.x, r2
+    mul r3.y, r1, r2
+    mul r1.x, r1, r1
+    cmp r2.xyz, r2.wzyx, c7, c7.y
+    mul r1.yzw, r1.xyzw, r2.wzyx
+    max r2.x, r1.y, r1.w
+    max r3.z, r1.z, r2
+    mul r1.y, r3.z, c6.w
+    frc r3.x, r1.y
+    cmp r1.xy, -r1, c7.y, r3.xyzw
+    add r1.z, -r1.y, c3
+    cmp r1.z, r1.z, c7, c7.y
+    add r1.y, r1.y, -c2
+    add r1.x, r1, c4
+    cmp r1.y, r1.y, r1.z, c7.y
+    abs r1.z, r1
+    frc r1.z, r1.z
+    cmp r1.x, r1, r1.z, -r1.z
+    add r1.z, -r1, c1
+    add r1.x, r1, -c0
+    cmp r1.y, r1.z, r1.y, c7.y
+    cmp r1.x, r1, r1.y, c7.y
+    cmp r1.y, -r1, c7, c7.y
+    cmp r1.x, -c5, r1, r1.y
+    max r2.x, r0, r0.y
+    min r2.y, r0.y, r0
+    add r2.w, -r0.z, r2
+    mov r2.z, r0.z
+    cmp r3.x, r2.w, r2, r2.z
+    cmp r3.y, r2.w, r2.z, r2
+    min r4.z, r3.y, r2.y
+    mov r4.xy, r3
+    cmp r0.xyz, -r1, r0.xyzw, r4.xyzw
+    mul r0.xyzw, r0.xyzw, v0.xyzw
+    mov oDepth.xyzw, r0.xyzw
+    end
+    // symbols: c0=leafMinHue c1=leafMaxHue c2=leafMinSat c3=leafMaxSat c4=leafHueTestOffset c5=invertSpecialGroupResult
+  -- pass Pass32
+    <ps obj32 1328B>
+    // ps_2_0
+    def c6, 6.000000, 2.000000, 4.000000, 0.166667
+    def c7, 1.000000, 0.000000, 0.500000, 0.000000
+    dcl_0 900f0000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    min r1.w, r0.z, r0.y
+    min r2.w, r1.w, r0
+    max r1.x, r0.y, r0.z
+    max r2.x, r0, r1
+    add r1.x, -r2.w, r2
+    rcp r1.y, r1
+    add r3.xyz, -r0.zxyw, r2
+    mul r2.yzw, r1.y, r3.wzyx
+    mad r3.x, r3, r1.y, -r2.y
+    mad r3.y, r3.y, r1.y, -r2.w
+    mad r3.z, r3.z, r1.y, -r2.z
+    add r1.yzw, r3.wzyx, c6.wzyx
+    add r2.yzw, r0.wzyx, -r2
+    rcp r2.x, r2
+    mul r3.y, r1, r2
+    mul r1.x, r1, r1
+    cmp r2.xyz, r2.wzyx, c7, c7.y
+    mul r1.yzw, r1.xyzw, r2.wzyx
+    max r2.x, r1.y, r1.w
+    max r3.z, r1.z, r2
+    mul r1.y, r3.z, c6.w
+    frc r3.x, r1.y
+    cmp r1.xy, -r1, c7.y, r3.xyzw
+    add r1.z, -r1.y, c3
+    cmp r1.z, r1.z, c7, c7.y
+    add r1.y, r1.y, -c2
+    add r1.x, r1, c4
+    cmp r1.y, r1.y, r1.z, c7.y
+    abs r1.z, r1
+    frc r1.z, r1.z
+    cmp r1.x, r1, r1.z, -r1.z
+    add r1.z, -r1, c1
+    add r1.x, r1, -c0
+    cmp r1.y, r1.z, r1.y, c7.y
+    cmp r1.x, r1, r1.y, c7.y
+    cmp r1.y, -r1, c7, c7.y
+    cmp r1.x, -c5, r1, r1.y
+    max r2.x, r0, r0.y
+    min r2.y, r0.y, r0
+    add r2.w, -r0.z, r2
+    mov r2.z, r0.z
+    cmp r3.x, r2.w, r2, r2.z
+    cmp r3.y, r2.w, r2.z, r2
+    min r4.z, r3.y, r2.y
+    add r4.w, r3, r4.z
+    mov r4.y, r3
+    mul r4.x, r4.w, c7.z
+    cmp r0.xyz, -r1, r0.xyzw, r4.xyzw
+    mul r0.xyzw, r0.xyzw, v0.xyzw
+    mov oDepth.xyzw, r0.xyzw
+    end
+    // symbols: c0=leafMinHue c1=leafMaxHue c2=leafMinSat c3=leafMaxSat c4=leafHueTestOffset c5=invertSpecialGroupResult
+  -- pass Pass33
+    <ps obj33 1296B>
+    // ps_2_0
+    def c6, 6.000000, 2.000000, 4.000000, 0.166667
+    def c7, 1.000000, 0.000000, 0.000000, 0.000000
+    dcl_0 900f0000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    min r1.w, r0.z, r0.y
+    min r2.w, r1.w, r0
+    max r1.x, r0.y, r0.z
+    max r2.x, r0, r1
+    add r1.x, -r2.w, r2
+    rcp r1.y, r1
+    add r3.xyz, -r0.zxyw, r2
+    mul r2.yzw, r1.y, r3.wzyx
+    mad r3.x, r3, r1.y, -r2.y
+    mad r3.y, r3.y, r1.y, -r2.w
+    mad r3.z, r3.z, r1.y, -r2.z
+    add r1.yzw, r3.wzyx, c6.wzyx
+    add r2.yzw, r0.wzyx, -r2
+    rcp r2.x, r2
+    mul r3.y, r1, r2
+    mul r1.x, r1, r1
+    cmp r2.xyz, r2.wzyx, c7, c7.y
+    mul r1.yzw, r1.xyzw, r2.wzyx
+    max r2.x, r1.y, r1.w
+    max r3.z, r1.z, r2
+    mul r1.y, r3.z, c6.w
+    frc r3.x, r1.y
+    cmp r1.xy, -r1, c7.y, r3.xyzw
+    add r1.z, -r1.y, c3
+    cmp r1.z, r1.z, c7, c7.y
+    add r1.y, r1.y, -c2
+    add r1.x, r1, c4
+    cmp r1.y, r1.y, r1.z, c7.y
+    abs r1.z, r1
+    frc r1.z, r1.z
+    cmp r1.x, r1, r1.z, -r1.z
+    add r1.z, -r1, c1
+    add r1.x, r1, -c0
+    cmp r1.y, r1.z, r1.y, c7.y
+    cmp r1.x, r1, r1.y, c7.y
+    cmp r1.y, -r1, c7, c7.y
+    cmp r1.x, -c5, r1, r1.y
+    max r2.x, r0, r0.y
+    min r2.y, r0.y, r0
+    add r2.w, -r0.z, r2
+    mov r2.z, r0.z
+    cmp r3.x, r2.w, r2, r2.z
+    cmp r3.y, r2.w, r2.z, r2
+    min r4.xz, r3.y, r2.y
+    mov r4.y, r3
+    cmp r0.xyz, -r1, r0.xyzw, r4.xyzw
+    mul r0.xyzw, r0.xyzw, v0.xyzw
+    mov oDepth.xyzw, r0.xyzw
+    end
+    // symbols: c0=leafMinHue c1=leafMaxHue c2=leafMinSat c3=leafMaxSat c4=leafHueTestOffset c5=invertSpecialGroupResult
+  -- pass Pass34
+    <ps obj34 1328B>
+    // ps_2_0
+    def c6, 6.000000, 2.000000, 4.000000, 0.166667
+    def c7, 1.000000, 0.000000, 0.500000, 0.000000
+    dcl_0 900f0000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    min r1.w, r0.z, r0.y
+    min r2.w, r1.w, r0
+    max r1.x, r0.y, r0.z
+    max r2.x, r0, r1
+    add r1.x, -r2.w, r2
+    rcp r1.y, r1
+    add r3.xyz, -r0.zxyw, r2
+    mul r2.yzw, r1.y, r3.wzyx
+    mad r3.x, r3, r1.y, -r2.y
+    mad r3.y, r3.y, r1.y, -r2.w
+    mad r3.z, r3.z, r1.y, -r2.z
+    add r1.yzw, r3.wzyx, c6.wzyx
+    add r2.yzw, r0.wzyx, -r2
+    rcp r2.x, r2
+    mul r3.y, r1, r2
+    mul r1.x, r1, r1
+    cmp r2.xyz, r2.wzyx, c7, c7.y
+    mul r1.yzw, r1.xyzw, r2.wzyx
+    max r2.x, r1.y, r1.w
+    max r3.z, r1.z, r2
+    mul r1.y, r3.z, c6.w
+    frc r3.x, r1.y
+    cmp r1.xy, -r1, c7.y, r3.xyzw
+    add r1.z, -r1.y, c3
+    cmp r1.z, r1.z, c7, c7.y
+    add r1.y, r1.y, -c2
+    add r1.x, r1, c4
+    cmp r1.y, r1.y, r1.z, c7.y
+    abs r1.z, r1
+    frc r1.z, r1.z
+    cmp r1.x, r1, r1.z, -r1.z
+    add r1.z, -r1, c1
+    add r1.x, r1, -c0
+    cmp r1.y, r1.z, r1.y, c7.y
+    cmp r1.x, r1, r1.y, c7.y
+    cmp r1.y, -r1, c7, c7.y
+    cmp r1.x, -c5, r1, r1.y
+    max r2.x, r0, r0.y
+    min r2.y, r0.y, r0
+    add r2.w, -r0.z, r2
+    mov r2.z, r0.z
+    cmp r3.x, r2.w, r2, r2.z
+    cmp r3.y, r2.w, r2.z, r2
+    min r4.x, r3.y, r2.y
+    add r4.w, r3, r4
+    mov r4.y, r3
+    mul r4.z, r4.w, c7.z
+    cmp r0.xyz, -r1, r0.xyzw, r4.xyzw
+    mul r0.xyzw, r0.xyzw, v0.xyzw
+    mov oDepth.xyzw, r0.xyzw
+    end
+    // symbols: c0=leafMinHue c1=leafMaxHue c2=leafMinSat c3=leafMaxSat c4=leafHueTestOffset c5=invertSpecialGroupResult
+  -- pass Pass35
+    <ps obj35 1296B>
+    // ps_2_0
+    def c6, 6.000000, 2.000000, 4.000000, 0.166667
+    def c7, 1.000000, 0.000000, 0.000000, 0.000000
+    dcl_0 900f0000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    min r1.w, r0.z, r0.y
+    min r2.w, r1.w, r0
+    max r1.x, r0.y, r0.z
+    max r2.x, r0, r1
+    add r1.x, -r2.w, r2
+    rcp r1.y, r1
+    add r3.xyz, -r0.zxyw, r2
+    mul r2.yzw, r1.y, r3.wzyx
+    mad r3.x, r3, r1.y, -r2.y
+    mad r3.y, r3.y, r1.y, -r2.w
+    mad r3.z, r3.z, r1.y, -r2.z
+    add r1.yzw, r3.wzyx, c6.wzyx
+    add r2.yzw, r0.wzyx, -r2
+    rcp r2.x, r2
+    mul r3.y, r1, r2
+    mul r1.x, r1, r1
+    cmp r2.xyz, r2.wzyx, c7, c7.y
+    mul r1.yzw, r1.xyzw, r2.wzyx
+    max r2.x, r1.y, r1.w
+    max r3.z, r1.z, r2
+    mul r1.y, r3.z, c6.w
+    frc r3.x, r1.y
+    cmp r1.xy, -r1, c7.y, r3.xyzw
+    add r1.z, -r1.y, c3
+    cmp r1.z, r1.z, c7, c7.y
+    add r1.y, r1.y, -c2
+    add r1.x, r1, c4
+    cmp r1.y, r1.y, r1.z, c7.y
+    abs r1.z, r1
+    frc r1.z, r1.z
+    cmp r1.x, r1, r1.z, -r1.z
+    add r1.z, -r1, c1
+    add r1.x, r1, -c0
+    cmp r1.y, r1.z, r1.y, c7.y
+    cmp r1.x, r1, r1.y, c7.y
+    cmp r1.y, -r1, c7, c7.y
+    cmp r1.x, -c5, r1, r1.y
+    max r2.x, r0, r0.y
+    min r2.y, r0.y, r0
+    add r2.w, -r0.z, r2
+    mov r2.z, r0.z
+    cmp r3.x, r2.w, r2, r2.z
+    cmp r3.y, r2.w, r2.z, r2
+    min r4.x, r3.y, r2.y
+    mov r4.yz, r3
+    cmp r0.xyz, -r1, r0.xyzw, r4.xyzw
+    mul r0.xyzw, r0.xyzw, v0.xyzw
+    mov oDepth.xyzw, r0.xyzw
+    end
+    // symbols: c0=leafMinHue c1=leafMaxHue c2=leafMinSat c3=leafMaxSat c4=leafHueTestOffset c5=invertSpecialGroupResult
+  -- pass Pass36
+    <ps obj36 1328B>
+    // ps_2_0
+    def c6, 6.000000, 2.000000, 4.000000, 0.166667
+    def c7, 1.000000, 0.000000, 0.500000, 0.000000
+    dcl_0 900f0000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    min r1.w, r0.z, r0.y
+    min r2.w, r1.w, r0
+    max r1.x, r0.y, r0.z
+    max r2.x, r0, r1
+    add r1.x, -r2.w, r2
+    rcp r1.y, r1
+    add r3.xyz, -r0.zxyw, r2
+    mul r2.yzw, r1.y, r3.wzyx
+    mad r3.x, r3, r1.y, -r2.y
+    mad r3.y, r3.y, r1.y, -r2.w
+    mad r3.z, r3.z, r1.y, -r2.z
+    add r1.yzw, r3.wzyx, c6.wzyx
+    add r2.yzw, r0.wzyx, -r2
+    rcp r2.x, r2
+    mul r3.y, r1, r2
+    mul r1.x, r1, r1
+    cmp r2.xyz, r2.wzyx, c7, c7.y
+    mul r1.yzw, r1.xyzw, r2.wzyx
+    max r2.x, r1.y, r1.w
+    max r3.z, r1.z, r2
+    mul r1.y, r3.z, c6.w
+    frc r3.x, r1.y
+    cmp r1.xy, -r1, c7.y, r3.xyzw
+    add r1.z, -r1.y, c3
+    cmp r1.z, r1.z, c7, c7.y
+    add r1.y, r1.y, -c2
+    add r1.x, r1, c4
+    cmp r1.y, r1.y, r1.z, c7.y
+    abs r1.z, r1
+    frc r1.z, r1.z
+    cmp r1.x, r1, r1.z, -r1.z
+    add r1.z, -r1, c1
+    add r1.x, r1, -c0
+    cmp r1.y, r1.z, r1.y, c7.y
+    cmp r1.x, r1, r1.y, c7.y
+    cmp r1.y, -r1, c7, c7.y
+    cmp r1.x, -c5, r1, r1.y
+    max r2.x, r0, r0.y
+    min r2.y, r0.y, r0
+    add r2.w, -r0.z, r2
+    mov r2.z, r0.z
+    cmp r3.x, r2.w, r2, r2.z
+    cmp r3.y, r2.w, r2.z, r2
+    min r4.x, r3.y, r2.y
+    add r4.w, r3, r4
+    mov r4.z, r3
+    mul r4.y, r4.w, c7.z
+    cmp r0.xyz, -r1, r0.xyzw, r4.xyzw
+    mul r0.xyzw, r0.xyzw, v0.xyzw
+    mov oDepth.xyzw, r0.xyzw
+    end
+    // symbols: c0=leafMinHue c1=leafMaxHue c2=leafMinSat c3=leafMaxSat c4=leafHueTestOffset c5=invertSpecialGroupResult
+  -- pass Pass37
+    <ps obj37 1296B>
+    // ps_2_0
+    def c6, 6.000000, 2.000000, 4.000000, 0.166667
+    def c7, 1.000000, 0.000000, 0.000000, 0.000000
+    dcl_0 900f0000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    min r1.w, r0.z, r0.y
+    min r2.w, r1.w, r0
+    max r1.x, r0.y, r0.z
+    max r2.x, r0, r1
+    add r1.x, -r2.w, r2
+    rcp r1.y, r1
+    add r3.xyz, -r0.zxyw, r2
+    mul r2.yzw, r1.y, r3.wzyx
+    mad r3.x, r3, r1.y, -r2.y
+    mad r3.y, r3.y, r1.y, -r2.w
+    mad r3.z, r3.z, r1.y, -r2.z
+    add r1.yzw, r3.wzyx, c6.wzyx
+    add r2.yzw, r0.wzyx, -r2
+    rcp r2.x, r2
+    mul r3.y, r1, r2
+    mul r1.x, r1, r1
+    cmp r2.xyz, r2.wzyx, c7, c7.y
+    mul r1.yzw, r1.xyzw, r2.wzyx
+    max r2.x, r1.y, r1.w
+    max r3.z, r1.z, r2
+    mul r1.y, r3.z, c6.w
+    frc r3.x, r1.y
+    cmp r1.xy, -r1, c7.y, r3.xyzw
+    add r1.z, -r1.y, c3
+    cmp r1.z, r1.z, c7, c7.y
+    add r1.y, r1.y, -c2
+    add r1.x, r1, c4
+    cmp r1.y, r1.y, r1.z, c7.y
+    abs r1.z, r1
+    frc r1.z, r1.z
+    cmp r1.x, r1, r1.z, -r1.z
+    add r1.z, -r1, c1
+    add r1.x, r1, -c0
+    cmp r1.y, r1.z, r1.y, c7.y
+    cmp r1.x, r1, r1.y, c7.y
+    cmp r1.y, -r1, c7, c7.y
+    cmp r1.x, -c5, r1, r1.y
+    max r2.x, r0, r0.y
+    min r2.y, r0.y, r0
+    add r2.w, -r0.z, r2
+    mov r2.z, r0.z
+    cmp r3.x, r2.w, r2, r2.z
+    cmp r3.y, r2.w, r2.z, r2
+    min r4.xy, r3.y, r2.y
+    mov r4.z, r3
+    cmp r0.xyz, -r1, r0.xyzw, r4.xyzw
+    mul r0.xyzw, r0.xyzw, v0.xyzw
+    mov oDepth.xyzw, r0.xyzw
+    end
+    // symbols: c0=leafMinHue c1=leafMaxHue c2=leafMinSat c3=leafMaxSat c4=leafHueTestOffset c5=invertSpecialGroupResult
+  -- pass Pass38
+    <ps obj38 1328B>
+    // ps_2_0
+    def c6, 6.000000, 2.000000, 4.000000, 0.166667
+    def c7, 1.000000, 0.000000, 0.500000, 0.000000
+    dcl_0 900f0000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    min r1.w, r0.z, r0.y
+    min r2.w, r1.w, r0
+    max r1.x, r0.y, r0.z
+    max r2.x, r0, r1
+    add r1.x, -r2.w, r2
+    rcp r1.y, r1
+    add r3.xyz, -r0.zxyw, r2
+    mul r2.yzw, r1.y, r3.wzyx
+    mad r3.x, r3, r1.y, -r2.y
+    mad r3.y, r3.y, r1.y, -r2.w
+    mad r3.z, r3.z, r1.y, -r2.z
+    add r1.yzw, r3.wzyx, c6.wzyx
+    add r2.yzw, r0.wzyx, -r2
+    rcp r2.x, r2
+    mul r3.y, r1, r2
+    mul r1.x, r1, r1
+    cmp r2.xyz, r2.wzyx, c7, c7.y
+    mul r1.yzw, r1.xyzw, r2.wzyx
+    max r2.x, r1.y, r1.w
+    max r3.z, r1.z, r2
+    mul r1.y, r3.z, c6.w
+    frc r3.x, r1.y
+    cmp r1.xy, -r1, c7.y, r3.xyzw
+    add r1.z, -r1.y, c3
+    cmp r1.z, r1.z, c7, c7.y
+    add r1.y, r1.y, -c2
+    add r1.x, r1, c4
+    cmp r1.y, r1.y, r1.z, c7.y
+    abs r1.z, r1
+    frc r1.z, r1.z
+    cmp r1.x, r1, r1.z, -r1.z
+    add r1.z, -r1, c1
+    add r1.x, r1, -c0
+    cmp r1.y, r1.z, r1.y, c7.y
+    cmp r1.x, r1, r1.y, c7.y
+    cmp r1.y, -r1, c7, c7.y
+    cmp r1.x, -c5, r1, r1.y
+    max r2.x, r0, r0.y
+    min r2.y, r0.y, r0
+    add r2.w, -r0.z, r2
+    mov r2.z, r0.z
+    cmp r3.x, r2.w, r2, r2.z
+    cmp r3.y, r2.w, r2.z, r2
+    min r4.y, r3.y, r2.y
+    add r4.w, r3, r4.y
+    mov r4.z, r3
+    mul r4.x, r4.w, c7.z
+    cmp r0.xyz, -r1, r0.xyzw, r4.xyzw
+    mul r0.xyzw, r0.xyzw, v0.xyzw
+    mov oDepth.xyzw, r0.xyzw
+    end
+    // symbols: c0=leafMinHue c1=leafMaxHue c2=leafMinSat c3=leafMaxSat c4=leafHueTestOffset c5=invertSpecialGroupResult
+  -- pass Pass39
+    <ps obj39 1296B>
+    // ps_2_0
+    def c6, 6.000000, 2.000000, 4.000000, 0.166667
+    def c7, 1.000000, 0.000000, 0.000000, 0.000000
+    dcl_0 900f0000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    min r1.w, r0.z, r0.y
+    min r2.w, r1.w, r0
+    max r1.x, r0.y, r0.z
+    max r2.x, r0, r1
+    add r1.x, -r2.w, r2
+    rcp r1.y, r1
+    add r3.xyz, -r0.zxyw, r2
+    mul r2.yzw, r1.y, r3.wzyx
+    mad r3.x, r3, r1.y, -r2.y
+    mad r3.y, r3.y, r1.y, -r2.w
+    mad r3.z, r3.z, r1.y, -r2.z
+    add r1.yzw, r3.wzyx, c6.wzyx
+    add r2.yzw, r0.wzyx, -r2
+    rcp r2.x, r2
+    mul r3.y, r1, r2
+    mul r1.x, r1, r1
+    cmp r2.xyz, r2.wzyx, c7, c7.y
+    mul r1.yzw, r1.xyzw, r2.wzyx
+    max r2.x, r1.y, r1.w
+    max r3.z, r1.z, r2
+    mul r1.y, r3.z, c6.w
+    frc r3.x, r1.y
+    cmp r1.xy, -r1, c7.y, r3.xyzw
+    add r1.z, -r1.y, c3
+    cmp r1.z, r1.z, c7, c7.y
+    add r1.y, r1.y, -c2
+    add r1.x, r1, c4
+    cmp r1.y, r1.y, r1.z, c7.y
+    abs r1.z, r1
+    frc r1.z, r1.z
+    cmp r1.x, r1, r1.z, -r1.z
+    add r1.z, -r1, c1
+    add r1.x, r1, -c0
+    cmp r1.y, r1.z, r1.y, c7.y
+    cmp r1.x, r1, r1.y, c7.y
+    cmp r1.y, -r1, c7, c7.y
+    cmp r1.x, -c5, r1, r1.y
+    max r2.x, r0, r0.y
+    min r2.y, r0.y, r0
+    add r2.w, -r0.z, r2
+    mov r2.z, r0.z
+    cmp r3.x, r2.w, r2, r2.z
+    cmp r3.y, r2.w, r2.z, r2
+    min r4.y, r3.y, r2.y
+    mov r4.xz, r3
+    cmp r0.xyz, -r1, r0.xyzw, r4.xyzw
+    mul r0.xyzw, r0.xyzw, v0.xyzw
+    mov oDepth.xyzw, r0.xyzw
+    end
+    // symbols: c0=leafMinHue c1=leafMaxHue c2=leafMinSat c3=leafMaxSat c4=leafHueTestOffset c5=invertSpecialGroupResult
+  -- pass Pass40
+    <ps obj40 1328B>
+    // ps_2_0
+    def c6, 6.000000, 2.000000, 4.000000, 0.166667
+    def c7, 1.000000, 0.000000, 0.500000, 0.000000
+    dcl_0 900f0000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    min r1.w, r0.z, r0.y
+    min r2.w, r1.w, r0
+    max r1.x, r0.y, r0.z
+    max r2.x, r0, r1
+    add r1.x, -r2.w, r2
+    rcp r1.y, r1
+    add r3.xyz, -r0.zxyw, r2
+    mul r2.yzw, r1.y, r3.wzyx
+    mad r3.x, r3, r1.y, -r2.y
+    mad r3.y, r3.y, r1.y, -r2.w
+    mad r3.z, r3.z, r1.y, -r2.z
+    add r1.yzw, r3.wzyx, c6.wzyx
+    add r2.yzw, r0.wzyx, -r2
+    rcp r2.x, r2
+    mul r3.y, r1, r2
+    mul r1.x, r1, r1
+    cmp r2.xyz, r2.wzyx, c7, c7.y
+    mul r1.yzw, r1.xyzw, r2.wzyx
+    max r2.x, r1.y, r1.w
+    max r3.z, r1.z, r2
+    mul r1.y, r3.z, c6.w
+    frc r3.x, r1.y
+    cmp r1.xy, -r1, c7.y, r3.xyzw
+    add r1.z, -r1.y, c3
+    cmp r1.z, r1.z, c7, c7.y
+    add r1.y, r1.y, -c2
+    add r1.x, r1, c4
+    cmp r1.y, r1.y, r1.z, c7.y
+    abs r1.z, r1
+    frc r1.z, r1.z
+    cmp r1.x, r1, r1.z, -r1.z
+    add r1.z, -r1, c1
+    add r1.x, r1, -c0
+    cmp r1.y, r1.z, r1.y, c7.y
+    cmp r1.x, r1, r1.y, c7.y
+    cmp r1.y, -r1, c7, c7.y
+    cmp r1.x, -c5, r1, r1.y
+    max r2.x, r0, r0.y
+    min r2.y, r0.y, r0
+    add r2.w, -r0.z, r2
+    mov r2.z, r0.z
+    cmp r3.x, r2.w, r2, r2.z
+    cmp r3.y, r2.w, r2.z, r2
+    min r1.y, r3.y, r2.y
+    add r3.w, r3, r1.y
+    mov r3.y, r1.y
+    mul r3.z, r3.w, c7.z
+    cmp r0.xyz, -r1, r0.xyzw, r3.xyzw
+    mul r0.xyzw, r0.xyzw, v0.xyzw
+    mov oDepth.xyzw, r0.xyzw
+    end
+    // symbols: c0=leafMinHue c1=leafMaxHue c2=leafMinSat c3=leafMaxSat c4=leafHueTestOffset c5=invertSpecialGroupResult
+  -- pass Pass41
+    <ps obj41 344B>
+    // ps_2_0
+    def c0, 0.000000, 0.700000, 0.490000, 0.000000
+    dcl_0 900f0000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    mov r1.xw, v0.xyzw
+    mov r1.yz, c0.xyzw
+    max r2.w, r0, r0.y
+    max r3.x, r2.w, r0.z
+    mov r3.w, r0.w
+    mul r3.y, r3, v0.y
+    mul r3.z, r3, v0.z
+    mul r0.xyzw, r1.xyzw, r3.xyzw
+    mov oDepth.xyzw, r0.xyzw
+    end
+  -- pass Pass42
+    <ps obj42 392B>
+    // ps_2_0
+    def c0, 0.025000, 0.000000, 0.000000, 0.000000
+    dcl_0 900f0000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    max r1.x, r0, r0.y
+    min r1.y, r0.y, r0
+    add r1.w, -r0.z, r1
+    mov r1.z, r0.z
+    cmp r2.x, r1.w, r1, r1.z
+    cmp r2.y, r1.w, r1.z, r1
+    min r3.w, r2.y, r1.y
+    add r1.x, r2, r3.w
+    mul r0.xyz, r1, c0
+    mul r0.xyzw, r0.xyzw, v0.xyzw
+    mov oDepth.xyzw, r0.xyzw
+    end
+  -- pass Pass43
+    <ps obj43 384B>
+    // ps_2_0
+    def c0, 1.000000, 0.000000, 0.000000, 0.000000
+    dcl_0 900f0000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    max r1.w, r0, r0.y
+    max r2.w, r1.w, r0.z
+    add r1.x, -r0, c0
+    cmp r0.x, -r2.w, r0, r1
+    add r1.x, -r0.y, c0
+    cmp r0.y, -r2.w, r0.y, r1
+    add r1.x, -r0.z, c0
+    cmp r0.z, -r2.w, r0.z, r1
+    mul r0.xyzw, r0.xyzw, v0.xyzw
+    mov oDepth.xyzw, r0.xyzw
+    end
+  -- pass Pass44
+    <ps obj44 492B>
+    // ps_2_0
+    def c0, 2.000000, 0.750000, 0.000000, 0.000000
+    dcl_0 900f0000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    max r1.w, r0, r0.y
+    max r2.w, r1.w, r0.z
+    add r1.x, r0, r0
+    mad r1.y, r0, -c0, c0.y
+    cmp r1.x, -r2.w, r1, r1.y
+    max r0.x, r1, c0.z
+    add r1.x, r0.y, r0.y
+    mad r1.y, r0.y, -c0, c0.y
+    cmp r1.x, -r2.w, r1, r1.y
+    max r0.y, r1, c0.z
+    add r1.x, r0.z, r0.z
+    mad r1.y, r0.z, -c0, c0.y
+    cmp r1.x, -r2.w, r1, r1.y
+    max r0.z, r1, c0.z
+    mul r0.xyzw, r0.xyzw, v0.xyzw
+    mov oDepth.xyzw, r0.xyzw
+    end
+  -- pass Pass45
+    <ps obj45 588B>
+    // ps_2_0
+    def c0, 6.000000, 2.000000, 4.000000, 0.166667
+    def c1, 1.000000, 0.000000, 0.000000, 0.000000
+    dcl_0 b0030000
+    dcl v0
+    texld r0.xyzw, t0.xyzw, s0
+    min r1.w, r0.z, r0.y
+    min r2.w, r1.w, r0
+    max r1.x, r0.y, r0.z
+    max r3.z, r0, r1
+    add r1.x, -r2.w, r3.z
+    rcp r1.y, r1
+    add r2.xyz, -r0.zxyw, r3.z
+    mul r4.xyz, r1.y, r2.xyzw
+    mad r2.xyz, r2.xyzw, r1.y, -r4.zxyw
+    add r1.yzw, r2.wzyx, c0.wzyx
+    add r0.xyz, r0.xyzw, -r3.z
+    mov r3.w, r0.w
+    cmp r0.xyz, r0.xyzw, c1, c1.y
+    mul r0.xyz, r1.wzyx, r0.xyzw
+    max r1.y, r0.z, r0
+    max r2.x, r0.y, r1.y
+    mul r0.x, r2, c0.w
+    frc r0.x, r0
+    rcp r0.z, r3.z
+    mul r0.y, r1, r0.z
+    mul r0.z, r1, r1
+    cmp r3.xy, -r0.z, c1.y, r0.xyzw
+    mov oDepth.xyzw, r3.xyzw
+    end

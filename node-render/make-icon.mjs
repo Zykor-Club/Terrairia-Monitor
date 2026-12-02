@@ -1,0 +1,51 @@
+import { createCanvas } from '@napi-rs/canvas';
+import fs from 'node:fs';
+
+const sizes = [256, 128, 64, 48, 32, 16];
+const entries = [];
+for (const size of sizes) {
+  const cv = createCanvas(size, size);
+  const ctx = cv.getContext('2d');
+  const r = size * 0.18;
+  ctx.fillStyle = '#0d1017';
+  ctx.beginPath();
+  ctx.roundRect(0, 0, size, size, r);
+  ctx.fill();
+  const grad = ctx.createLinearGradient(0, 0, size, size);
+  grad.addColorStop(0, '#3ea6ff');
+  grad.addColorStop(1, '#1b6fd6');
+  ctx.fillStyle = grad;
+  const inset = size * 0.16;
+  ctx.beginPath();
+  ctx.roundRect(inset, inset, size - inset * 2, size - inset * 2, size * 0.12);
+  ctx.fill();
+  ctx.fillStyle = '#0b0f16';
+  ctx.font = 'bold ' + Math.round(size * 0.42) + 'px Segoe UI, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('MV', size / 2, size * 0.53);
+  entries.push({ size, png: cv.toBuffer('image/png') });
+}
+const header = Buffer.alloc(6);
+header.writeUInt16LE(0, 0);
+header.writeUInt16LE(1, 2);
+header.writeUInt16LE(entries.length, 4);
+const dir = Buffer.alloc(16 * entries.length);
+let offset = 6 + dir.length;
+entries.forEach((e, i) => {
+  const b = i * 16;
+  dir.writeUInt8(e.size >= 256 ? 0 : e.size, b + 0);
+  dir.writeUInt8(e.size >= 256 ? 0 : e.size, b + 1);
+  dir.writeUInt8(0, b + 2);
+  dir.writeUInt8(0, b + 3);
+  dir.writeUInt16LE(1, b + 4);
+  dir.writeUInt16LE(32, b + 6);
+  dir.writeUInt32LE(e.png.length, b + 8);
+  dir.writeUInt32LE(offset, b + 12);
+  offset += e.png.length;
+});
+const out = Buffer.concat([header, dir, ...entries.map((e) => e.png)]);
+fs.mkdirSync('C:/Users/星梦/Desktop/02_TShock服务器/MapViewer/tauri/icons', { recursive: true });
+fs.writeFileSync('C:/Users/星梦/Desktop/02_TShock服务器/MapViewer/tauri/icons/icon.ico', out);
+fs.writeFileSync('C:/Users/星梦/Desktop/02_TShock服务器/MapViewer/tauri/icons/icon.png', entries[0].png);
+console.log('icon bytes', out.length);

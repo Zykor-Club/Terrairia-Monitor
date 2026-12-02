@@ -1,0 +1,1071 @@
+<!doctype html>
+<html lang="zh-CN" data-perf="high">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MapViewer</title>
+<link rel="stylesheet" href="src/styles/tokens.css">
+<link rel="stylesheet" href="src/styles/shell.css">
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand"><span class="dot"></span>MapViewer</div>
+    <div class="sep"></div>
+    <div class="world" id="worldName">载入中…</div>
+    <div class="spacer"></div>
+    <div class="stat">缩放 <b id="zoom">—</b></div>
+    <div class="sep"></div>
+    <div class="stat">在线 <b id="online">—</b>/<span id="capacity">—</span></div>
+    <div class="sep"></div>
+    <div class="stat">帧率 <b id="fps">—</b></div>
+    <div class="sep"></div>
+    <div class="timechip" id="timeChip" title="游戏内时刻：拖动可看任意时刻的天光（日落/黎明按客户端 SetBackColor 曲线）">
+      <input type="range" id="timeRange" min="0" max="24" step="0.05" value="12" aria-label="游戏内时刻">
+      <b id="timeVal">12:00</b>
+      <span class="phase" id="timePhase">白天</span>
+      <button class="syncbtn" id="timeSync" title="跟随服务器世界时间（实时模式）">同步</button>
+    </div>
+    <div class="timechip bgchip" id="bgChip" title="远景背景亮度：0.5×~2×（只乘地下图层与地狱背景，不动地砖/墙/天空）">
+      <span class="phase">背景</span>
+      <input type="range" id="bgRange" min="0.5" max="2" step="0.05" value="1" aria-label="背景亮度">
+      <b id="bgVal">1.00×</b>
+    </div>
+    <button class="iconbtn" id="perfBtn" title="切换性能模式（关闭毛玻璃）" aria-label="切换性能模式">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg>
+    </button>
+  </div>
+
+  <div class="main">
+    <div class="viewport"><canvas id="map"></canvas><canvas id="ov"></canvas></div>
+
+    <div class="chips" id="chips">
+      <div class="chip"><i class="k" style="background:#4dd4c4"></i>玩家 <b id="nPlayer">0</b></div>
+      <div class="chip"><i class="k" style="background:#e0596b"></i>敌怪 <b id="nNpc">0</b></div>
+      <div class="chip"><i class="k" style="background:#e0b84d"></i>掉落 <b id="nItem">0</b></div>
+      <div class="chip"><i class="k" style="background:#ff8c5a"></i>弹幕 <b id="nProj">0</b></div>
+    </div>
+
+    <div class="rail">
+      <button class="iconbtn on" aria-label="图层"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg></button>
+      <button class="iconbtn" aria-label="实体"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="8" r="3.2"/><path d="M5 20c1.2-3.5 3.9-5 7-5s5.8 1.5 7 5"/></svg></button>
+      <button class="iconbtn on" id="texBtn" title="切换 真实贴图 / 纯色块" aria-label="切换渲染模式"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 17.5h7M17.5 14v7"/></svg></button>
+    <button class="iconbtn on" id="lightBtn" title="光照：提亮 · 点击切到 真实" aria-label="切换光照"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.2 5.2l1.8 1.8M17 17l1.8 1.8M18.8 5.2L17 7M7 17l-1.8 1.8"/></svg></button>
+      <button class="iconbtn" id="echoBtn" title="回声涂层：隐藏（点击显示）" aria-label="切换回声涂层"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg></button>
+      <button class="iconbtn" aria-label="适应窗口" id="fitBtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></button>
+      <button class="iconbtn" aria-label="跳转"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg></button>
+      <div class="grow"></div>
+      <button class="iconbtn" aria-label="帮助"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17.5v.1"/></svg></button>
+    </div>
+
+    <div class="coords">
+      <span>X <b id="cx">—</b></span><span>Y <b id="cy">—</b></span>
+      <span>方块 <b id="ct">—</b></span><span>墙 <b id="cw">—</b></span><span>区块 <b id="cs">—</b></span>
+    </div>
+
+    <aside class="drawer">
+      <header>
+        <div class="tabs" id="tabs"><button class="tab on" data-tab="player">玩家</button><button class="tab" data-tab="npc">NPC</button><button class="tab" data-tab="server">服务器</button><button class="tab" data-tab="log">日志</button></div>
+        <div class="spacer"></div>
+        <span id="roBadge" style="font-size:var(--fs-meta);color:var(--muted)">只读</span>
+      </header>
+      <div class="list" id="list">
+        <div class="empty" id="sideEmpty">离线模式：当前只载入 .wld，实体列表需要插件连接。</div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="statusbar">
+    <span>服务端 <b style="color:var(--ink)" id="sbServer">离线兜底</b></span>
+    <span id="sbVersion">Terraria 1.4.6.1</span><span id="sbWorld">世界 —</span>
+    <div class="spacer"></div><span id="sbRight">读取 .wld…</span>
+  </div>
+</div>
+
+<script>
+window.__err = [];
+window.addEventListener('error', (e) => { window.__err.push(String(e.message) + ' @ ' + (e.filename || '') + ':' + (e.lineno || '')); });
+window.addEventListener('unhandledrejection', (e) => { window.__err.push('rejection: ' + String(e.reason && e.reason.stack || e.reason)); });
+</script>
+<script type="module">
+import { loadWorld } from "./src/world/load.js";
+import { createTexRenderer } from "./src/world/tex.js";
+import { createSurfaceBg, createBackground } from "./src/world/background.js";
+import { createDepthBackground } from "./src/world/depth-background.js";
+import { createClouds } from "./src/world/clouds.js";
+import { connectLive } from "./src/world/live.js";
+import { buildMapStyle } from "./src/world/mapstyle.js";
+import { createMapStylePainter } from "./src/world/mapstyle-dirty.js";
+import { entitySprite, spriteReady } from "./src/world/entity-sprites.js";
+import { NPC_FRAME_COUNT, PROJ_FRAME_COUNT } from "./src/world/entity-frames.js";
+import { F_ACTIVE, F_INACTIVE, F_LIQUID_SHIFT, F_SHIMMER } from "./src/world/wld.js";
+import { createRest } from "./src/world/rest.js";
+import { drawLiquidOverlay } from "./src/world/liquid-overlay.js";
+import { consumeWaterfallDirty, preloadWaterfalls } from "./src/world/waterfall.js";
+
+const TEX_MIN_Z = 1.2;  // 每格 ≥1.2px 才用贴图；更远用纯色位图（等同游戏内小地图）
+
+const $ = (id) => document.getElementById(id);
+const cv = $("map"), ctx = cv.getContext("2d", { alpha: false });
+const ov = $("ov"), octx = ov.getContext("2d");
+const cam = { x: 0, y: 0, z: 1 };      // x,y = 视口左上角的世界坐标（格）；z = 每格像素
+const ZMIN = 0.05, ZMAX = 16;
+// 实时模式在缩远时需要整图配色位图：第一次拉到 TEX_MIN_Z 以下才开始「全量拉分段 + 算小地图」，
+// 拉完之前先夹在贴图阈值上，避免一片空背景。
+const zminNow = () => ZMIN;   // 缩远会自动触发整图加载（ensureLiveMap），不再夹缩放
+let world = null, bitmap = null, surface = null, tex = null, bg = null, clouds = null, useTex = true;
+let burnNote = "";   // 离线载入时岩浆烧草的统计，挂在状态栏右侧
+
+let depth = null, depthFrame = -1;
+const Q = new URLSearchParams(location.search);
+const LIVE = Q.get("live");            // ?live=http://127.0.0.1:7788/ 走实时数据，否则读 /world.wld
+const LIVE_TOKEN = Q.get("token") || "";
+let live = null;                       // { world, hello, base, section }
+let livePulling = false, livePulls = 0, liveCells = 0, liveMs = 0, liveErr = "";
+let liveChanged = 0, liveDecodeMs = 0, liveTotalChanged = 0;
+let liveSecVer = new Map(), liveVerOk = true, liveSkipped = 0, liveVerMs = 0;
+let liveMapBusy = false, liveMapDone = 0, liveMapTotal = 0, liveMapMs = 0, liveMapTried = 0;
+let fallsLastPaint = 0;   // 瀑布重绘节拍，计数和耗时由贴图渲染器提供。
+let liveMapStale = false, liveMapRebuildAt = 0;
+// 小地图增量绘制器（Codex seq 63 ROI 3）：paintRect 只重画脏矩形，光照也只算那一块 + halo。
+let mapPainter = null, liveMapPatchMs = 0, liveMapPatchN = 0;
+// ?dpr=1.25 可强制设备像素比：用于复现 Tauri 客户端在 125%/150% 缩放下的分块接缝。
+let dpr = Number(Q.get("dpr")) || Math.min(devicePixelRatio || 1, 2);
+let dirty = true;
+const WAVE_ON = Q.get("anim") !== "0" && Q.get("liquidanim") !== "0"; // 水面波纹和内流，默认启用
+const ANIM_ON = Q.get("anim") === "1"; // 云层仍需显式开启
+const TORCH_ON = Q.get("anim") !== "0";   // 火把默认开启，?anim=0 用于静态对拍
+const LIQOVER_ON = Q.get("liqover") !== "0";   // 前景液体盖实体（玩家/怪物下水被染色），?liqover=0 关闭
+const FALL_ON = Q.get("waterfall") !== "0";    // 瀑布（半砖溢流），?waterfall=0 关闭
+
+function viewSize() {
+  const r = cv.getBoundingClientRect();
+  return { w: r.width, h: r.height };
+}
+
+function resize() {
+  const { w, h } = viewSize();
+  const W = Math.max(1, Math.round(w * dpr)), H = Math.max(1, Math.round(h * dpr));
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; dirty = true; }
+  if (ov.width !== W || ov.height !== H) { ov.width = W; ov.height = H; }
+}
+
+function clampCam() {
+  if (!world) return;
+  const { w, h } = viewSize();
+  const vw = w / cam.z, vh = h / cam.z;
+  if (vw >= world.w) cam.x = (world.w - vw) / 2;
+  else cam.x = Math.min(Math.max(cam.x, 0), world.w - vw);
+  if (vh >= world.h) cam.y = (world.h - vh) / 2;
+  else cam.y = Math.min(Math.max(cam.y, 0), world.h - vh);
+}
+
+function fit() {
+  if (!world) return;
+  const { w, h } = viewSize();
+  cam.z = Math.min(w / world.w, h / world.h) * 0.98;
+  cam.x = (world.w - w / cam.z) / 2;
+  cam.y = (world.h - h / cam.z) / 2;
+  dirty = true;
+  updateZoom();
+  schedulePull(40);
+}
+
+// 小地图位图全量重建：保持同一个 canvas 实例，贴图块/别处的引用不会失效。
+function rebuildMapFull() {
+  if (!mapPainter) mapPainter = createMapStylePainter(world);
+  mapPainter.paintAll();
+  bitmap = mapPainter.canvas;
+}
+// 时间变了：小地图的光照也要跟着变。增量太贵（整图一次），先标脏，等 draw 里按 3 s 节流重建。
+function syncMapTime(h) {
+  if (!mapPainter) return;
+  mapPainter.setTime(h);
+  if (bitmap) { liveMapStale = true; liveMapRebuildAt = performance.now() + 3000; }
+}
+
+function draw(now) {
+  const W = cv.width, H = cv.height;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = "#0b0b0c";
+  ctx.fillRect(0, 0, W, H);
+  if (!bitmap && !world) return;
+  const s = cam.z * dpr;
+  ctx.setTransform(s, 0, 0, s, -cam.x * s, -cam.y * s);
+  // 实时模式：≥TEX_MIN_Z 用贴图块；更远必须等整图位图（没就绪就先画背景，同时触发加载）
+  if (LIVE && cam.z < TEX_MIN_Z && !bitmap) ensureLiveMap();
+  // 可见范围内的块数与是否已覆盖：范围由 tex.coverage() 统一算，draw() 不再自己估（Codex seq 63 ROI 1）。
+  const cov = tex && world ? tex.coverage(cam, viewSize().w, viewSize().h) : null;
+  const tooMany = !cov || cov.need > 40;   // 与 tex.js 的 MAX_BUILD_CHUNKS 对齐
+  const textured = tex && useTex && tex.ready && cam.z >= TEX_MIN_Z && !tooMany;
+  // 只要这一帧实际是用位图在画（含 z≥1.2 但块太多退回位图的区间），时间变化就要重建。
+  if (LIVE && bitmap && !textured && liveMapStale && performance.now() > liveMapRebuildAt) {
+    liveMapRebuildAt = performance.now() + 3000;   // 3 s 节流：配色一次约 1.5 s
+    liveMapStale = false;
+    // 世界格没变，只是时辰变了：配色缓存还在，只需要重算光照再乘一遍。
+    // 整图 2.5 M 格要 1.5 s，这里只排计划，由 draw 每帧吃一小片（见下面的 relightStep）。
+    try { if (mapPainter) { mapPainter.planRelight(); liveMapMs = 0; } else rebuildMapFull(); }
+    catch (e) { liveErr = String(e.message || e); }
+    dirty = true;
+  }
+  if (LIVE && !textured && !bitmap) ensureLiveMap();
+  if (textured) {
+    // 天空在全局地表处交给地下背景。孤立平台和浮空岛只靠前景瓦片遮挡。
+    const { w, h } = viewSize();
+    const vw = cv.width / (cam.z * dpr);   // 视口覆盖的世界宽度（用画布宽度，避免面板占位导致漏填）
+    const top = Math.max(0, cam.y);
+    const cx0 = Math.max(0, Math.floor(cam.x)), cx1 = Math.min(world.w - 1, Math.ceil(cam.x + vw));
+    // 天空底色跟着天光颜色走（客户端 ColorOfTheSkies → 背景图淡出），夜晚整片压暗
+    const tint = tex.skyTint ? tex.skyTint() : [1, 1, 1];
+    const mixc = (r0, g0, b0) => {
+      const m = (v, t) => Math.max(0, Math.min(255, Math.round(v * t)));
+      return "rgb(" + m(r0, tint[0]) + "," + m(g0, tint[1]) + "," + m(b0, tint[2]) + ")";
+    };
+    // 天空：复刻 Main.DrawSimpleSurfaceBackground (Main.cs:58235-58246)。
+    //   高空 (53,43,243) → 近地 (132,170,248)，按「世界像素 y / (worldSurface*16)」插值，
+    //   再逐通道乘 ColorOfTheSkies（我们 light.js 的天光色，白天白、黄昏橙、夜晚暗）。
+    //   渐变定义在世界坐标 0..(worldSurface+1)，所以地形高低不同也会自然取到对应高度的那一段。
+    const surfT = Math.max(1, (world.worldSurface || Math.floor(world.h * 0.27)) + 1);
+    const g = ctx.createLinearGradient(0, 0, 0, surfT);
+    g.addColorStop(0, mixc(53, 43, 243));
+    g.addColorStop(1, mixc(132, 170, 248));
+    // 整块铺一次渐变（逐列 fillRect 会在分数缩放下留下 1px 竖条纹）
+    ctx.fillStyle = g;
+    ctx.fillRect(cx0, top, cx1 - cx0 + 1, Math.max(0, surfT + 1 - top));
+    // 云层：原版顺序是 远山 → 云（远层）→ 树线 → 云（近两层），见 Main.cs:60959/61075/61146
+    if (clouds) {
+      clouds.draw(ctx, cam, { w, h }, dpr, tint, 'distant');
+      ctx.setTransform(s, 0, 0, s, -cam.x * s, -cam.y * s);
+      ctx.imageSmoothingEnabled = cam.z < 1;
+    }
+    // 远景层（山脊 + 森林树线）：屏幕空间绘制，尺寸/视差都按 Main.DrawSurfaceBG 的原公式
+    if (bg) {
+      bg.draw(ctx, cam, { w, h }, dpr, tint);
+      ctx.setTransform(s, 0, 0, s, -cam.x * s, -cam.y * s);   // 回到世界坐标，后面的遮黑与方块继续用它
+      ctx.imageSmoothingEnabled = cam.z < 1;
+    }
+    if (clouds) {
+      clouds.draw(ctx, cam, { w, h }, dpr, tint, 'front');
+      ctx.setTransform(s, 0, 0, s, -cam.x * s, -cam.y * s);
+      ctx.imageSmoothingEnabled = cam.z < 1;
+    }
+    // 深度背景要盖满整屏，用「撑开块」取窗；地形分块仍走 lightField（192 格固定分组，命中率高）。
+    depth?.draw(ctx, cam, { w, h }, dpr, performance.now(), tex.lightMode, tex.lightFieldCover || tex.lightField);
+    ctx.imageSmoothingEnabled = cam.z < 1;   // 只有缩小时才平滑，放大保持像素
+    // 冷块用「一格一像素」的小地图位图逐块垫底（由 tex.drawWorld 只填缺块），
+    // 不用整屏垫底，否则会把已经建好的贴图块盖掉（ROI 1）。
+    tex.drawWorld(ctx, cam, w, h, bitmap, now);
+    // 瀑布开启时树已在非实心趟绘制。关闭时沿用普通贴图路径。
+    if (!FALL_ON) tex.drawTrees(ctx, cam, w, h);
+    if (WAVE_ON) tex.drawWaves(ctx, cam, w, h, now ?? performance.now());
+  } else {
+    ctx.imageSmoothingEnabled = cam.z < 1;    // 缩小时平滑，放大时保持像素
+    if (bitmap) ctx.drawImage(bitmap, 0, 0);
+  }
+  ctx.imageSmoothingEnabled = cam.z < 1;
+}
+
+function updateZoom() { $("zoom").textContent = cam.z >= 1 ? cam.z.toFixed(1) + "×" : Math.round(cam.z * 100) + "%"; }
+
+let tickErrs = 0;
+function tick(now) {
+  try {
+  resize();
+  const nextDepthFrame = useTex && cam.z >= TEX_MIN_Z && depth?.animates(cam, viewSize())
+    ? Math.floor(performance.now() / 125) : -1;
+  if (nextDepthFrame !== depthFrame) { depthFrame = nextDepthFrame; dirty = true; }
+  // 小地图等 x.x s 到期后要有人来触发一帧：pullVisible 只在有变化时置 dirty，纯时间变化会一直等不到 draw。
+  if (!dirty && LIVE && liveMapStale && performance.now() > liveMapRebuildAt) dirty = true;
+  // 小地图光照分片重算：每帧 6 ms 预算，避免「时辰一变就卡 1.5 s」。
+  // 放在 draw 之前、tick 里推进，剩余分片会让下一帧继续画（draw 里置 dirty 会被 tick 复位）。
+  if (mapPainter && mapPainter.relightPending() > 0) {
+    const tr = performance.now();
+    mapPainter.relightStep(6);
+    liveMapMs += performance.now() - tr;
+    dirty = true;
+  }
+  if (TORCH_ON && useTex && cam.z >= TEX_MIN_Z && tex?.needsTileAnimFrame(cam, cv.width / dpr, cv.height / dpr, now)) dirty = true;
+  if (WAVE_ON && useTex && cam.z >= TEX_MIN_Z && tex?.needsLiquidFrame(cam, cv.width / dpr, cv.height / dpr, now)) dirty = true;
+  if (FALL_ON && consumeWaterfallDirty()) dirty = true;   // 瀑布图集加载完成时补一帧，否则要等下一次交互才出现
+  // 原版瀑布 3 tick 一帧（≈50 ms）。画面静止时 tick 不会重绘，这里按帧节拍主动要一帧；没有瀑布时不触发。
+  if (FALL_ON && TORCH_ON && useTex && cam.z >= TEX_MIN_Z && tex?.waterfallStats.drawn > 0 && now - fallsLastPaint >= 50) { dirty = true; fallsLastPaint = now; }
+  if (dirty || (ANIM_ON && clouds && useTex && cam.z >= TEX_MIN_Z)) { clampCam(); draw(now); dirty = false; }
+  if (LIVE || ents) drawEntities();   // 实体层每帧重画：几十个记号，代价可忽略（离线注入也画）
+  } catch (err) {
+    // 渲染异常绝不能终止 rAF 循环：否则一帧出错就整页永久卡死（拖动窗口/缩放时才会出现的机位）。
+    tickErrs++;
+    dirty = false;
+    if (tickErrs <= 5 && window.__err) window.__err.push("tick: " + String(err && err.stack || err));
+    if (tickErrs === 1) { const sb = $("sbRight"); if (sb) sb.textContent = "渲染错误：" + String(err && err.message || err); }
+  }
+  requestAnimationFrame(tick);
+}
+
+// —— 交互 ——
+let dragging = false, last = null;
+cv.addEventListener("pointerdown", (e) => {
+  dragging = true; last = { x: e.clientX, y: e.clientY };
+  cv.setPointerCapture(e.pointerId);
+  cv.style.cursor = "grabbing";
+});
+cv.addEventListener("pointerup", (e) => {
+  dragging = false; cv.style.cursor = "";
+  try { cv.releasePointerCapture(e.pointerId); } catch {}
+});
+cv.addEventListener("pointermove", (e) => {
+  if (dragging && last) {
+    cam.x -= (e.clientX - last.x) / cam.z;
+    cam.y -= (e.clientY - last.y) / cam.z;
+    last = { x: e.clientX, y: e.clientY };
+    dirty = true;
+    schedulePull();
+  }
+  hover(e);
+});
+cv.addEventListener("pointerleave", () => { if (!dragging) $("cx").textContent = $("cy").textContent = "—"; });
+
+cv.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  const r = cv.getBoundingClientRect();
+  const mx = e.clientX - r.left, my = e.clientY - r.top;
+  const wx = cam.x + mx / cam.z, wy = cam.y + my / cam.z;
+  const z = Math.min(ZMAX, Math.max(zminNow(), cam.z * Math.exp(-e.deltaY * 0.0015)));
+  cam.z = z;
+  cam.x = wx - mx / z;
+  cam.y = wy - my / z;
+  dirty = true;
+  updateZoom();
+  schedulePull();
+}, { passive: false });
+
+function hover(e) {
+  if (!world) return;
+  const r = cv.getBoundingClientRect();
+  const wx = Math.floor(cam.x + (e.clientX - r.left) / cam.z);
+  const wy = Math.floor(cam.y + (e.clientY - r.top) / cam.z);
+  if (wx < 0 || wy < 0 || wx >= world.w || wy >= world.h) return;
+  const i = wx * world.h + wy;
+  const f = world.tiles.flags[i];
+  $("cx").textContent = wx; $("cy").textContent = wy;
+  $("ct").textContent = (f & F_ACTIVE) ? (world.tiles.type[i] + ((f & F_INACTIVE) ? "（制动）" : "")) : "—";
+  $("cw").textContent = world.tiles.wall[i] || "—";
+  $("cs").textContent = Math.floor(wx / 200) + "," + Math.floor(wy / 150);
+}
+
+$("fitBtn").addEventListener("click", fit);
+$("texBtn").addEventListener("click", () => {
+  useTex = !useTex;
+  $("texBtn").classList.toggle("on", useTex);
+  dirty = true;
+});
+const LIGHT_CYCLE = ["B", "A", "C"];
+const LIGHT_LABEL = { A: "光照 真实", B: "光照 提亮", C: "光照 关闭" };
+$("lightBtn").addEventListener("click", () => {
+  if (!tex) return;
+  const next = LIGHT_CYCLE[(LIGHT_CYCLE.indexOf(tex.lightMode) + 1) % LIGHT_CYCLE.length];
+  tex.setLightMode(next);
+  $("lightBtn").classList.toggle("on", next !== "C");
+  $("lightBtn").title = LIGHT_LABEL[next] + "（点击切换）";
+  dirty = true;
+});
+// —— 回声涂层（echo）：游戏里没开回声视野时看不到被回声涂过的方块/墙 ——
+$("echoBtn").addEventListener("click", () => {
+  if (!tex) return;
+  const v = !tex.showEcho;
+  tex.setShowEcho(v);
+  $("echoBtn").classList.toggle("on", v);
+  $("echoBtn").title = v ? "回声涂层：显示（点击隐藏）" : "回声涂层：隐藏（点击显示）";
+  dirty = true;
+});
+// —— 游戏内时刻 ——
+const fmtTime = (h) => {
+  const hh = Math.floor(h) % 24, mm = Math.round((h - Math.floor(h)) * 60);
+  return String(hh).padStart(2, "0") + ":" + String(mm).padStart(2, "0");
+};
+let timeTimer = 0;
+// 服务器时间同步：/entities 里带 dayTime + Main.time（白天 0..54000、夜晚 0..32400）
+let serverClock = null, timeSync = false, appliedHour = -1, syncAppliedAt = 0;
+const gameToClock = (t, day) => day
+  ? 4.5 + (t / 54000) * 15
+  : (19.5 + (t / 32400) * 9) % 24;
+function phaseName(h) {
+  if (h >= 4.5 && h < 7.5) return "黎明";
+  if (h >= 7.5 && h < 17.5) return "白天";
+  if (h >= 17.5 && h < 19.5) return "黄昏";
+  return "夜晚";
+}
+function setClockUI(h) {
+  $("timeRange").value = String(h.toFixed(2));
+  $("timeVal").textContent = fmtTime(h);
+  const ph = phaseName(h);
+  $("timePhase").textContent = ph;
+  $("timeChip").dataset.phase = ph;
+}
+function applyServerClock(force) {
+  if (!timeSync || !serverClock || !tex) return;
+  const h = gameToClock(serverClock.t, serverClock.day);
+  setClockUI(h);
+  // 光照重算要清块重画，别每帧都来：时刻差 ≥0.5（游戏内约 30 秒）或强制时才应用
+  const now = performance.now();
+  if (!force && Math.abs(h - appliedHour) < 0.5) return;
+  appliedHour = h; syncAppliedAt = now;
+  tex.setTime(h);
+  syncMapTime(h);
+  dirty = true;
+}
+function setSync(on) {
+  timeSync = !!on;
+  $("timeSync").classList.toggle("on", timeSync);
+  $("timeChip").classList.toggle("synced", timeSync);
+  $("timeSync").title = timeSync ? "正在跟随服务器时间（点一下改手动）" : "跟随服务器世界时间";
+  if (timeSync) applyServerClock(true);
+}
+$("timeSync").addEventListener("click", () => setSync(!timeSync));
+$("timeRange").addEventListener("input", (e) => {
+  const h = Number(e.target.value);
+  setClockUI(h);
+  if (timeSync) setSync(false);   // 手动拖动即退出跟随
+  clearTimeout(timeTimer);
+  timeTimer = setTimeout(() => { if (tex) { tex.setTime(h); syncMapTime(h); appliedHour = h; dirty = true; } }, 90);
+});
+$("timeChip").addEventListener("pointerdown", (e) => e.stopPropagation());
+
+// —— 远景背景亮度（本地记住；只影响 depth-background 的地下图层与地狱背景） ——
+const BG_KEY = "mv.bgBright";
+function applyBgBright(v, persist) {
+  const k = Math.max(0.5, Math.min(2, Number(v) || 1));
+  $("bgRange").value = String(k);
+  $("bgVal").textContent = k.toFixed(2) + "×";
+  const changed = depth ? depth.setBrightness(k) : true;
+  if (persist) { try { localStorage.setItem(BG_KEY, String(k)); } catch (_) {} }
+  if (changed) dirty = true;
+  return k;
+}
+$("bgRange").addEventListener("input", (e) => applyBgBright(e.target.value, true));
+$("bgChip").addEventListener("pointerdown", (e) => e.stopPropagation());
+
+$("tabs").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-tab]");
+  if (!b) return;
+  entTab = b.dataset.tab;
+  for (const x of $("tabs").children) x.classList.toggle("on", x === b);
+  entsSig = "";
+  const ro = $("roBadge");
+  if (ro) ro.style.display = entTab === "server" ? "none" : "";
+  if (entTab === "server") {
+    if (!rest) { const d = restDefaults(); if (d.base) restConnect(d.base, d.token, false); }
+    else restRefresh();
+    if (!restTimer) restTimer = setInterval(() => { if (entTab === "server") restRefresh(); }, 3000);
+  }
+  renderList();
+});
+
+$("perfBtn").addEventListener("click", () => {
+  const el = document.documentElement;
+  el.dataset.perf = el.dataset.perf === "low" ? "high" : "low";
+});
+
+// —— 实时数据：只拉视口覆盖的分段（含 1 段外扩），拉到就作废对应分块 ——
+const LIVE_MAX_SECTIONS = 16;   // 一帧最多拉几段：1 Hz 下 16 段 ≈ 1.6 MB/s（回环无压力，远程要再降）
+
+// 视口覆盖的分段，按到视口中心的距离排序后截断——缩得太远时不至于把整图拉下来
+function visibleSections() {
+  const { w, h } = viewSize();
+  const sw = world.sectionW || 200, sh = world.sectionH || 150;
+  const vw = w / cam.z, vh = h / cam.z;
+  const sx1 = Math.ceil(world.w / sw) - 1, sy1 = Math.ceil(world.h / sh) - 1;
+  const sxA = Math.max(0, Math.floor(cam.x / sw) - 1), syA = Math.max(0, Math.floor(cam.y / sh) - 1);
+  const sxB = Math.min(sx1, Math.floor((cam.x + vw) / sw) + 1), syB = Math.min(sy1, Math.floor((cam.y + vh) / sh) + 1);
+  const ccx = cam.x + vw / 2, ccy = cam.y + vh / 2;
+  const out = [];
+  for (let sx = sxA; sx <= sxB; sx++) {
+    for (let sy = syA; sy <= syB; sy++) {
+      const dx = (sx + 0.5) * sw - ccx, dy = (sy + 0.5) * sh - ccy;
+      out.push({ sx, sy, d: dx * dx + dy * dy });
+    }
+  }
+  out.sort((a, b) => a.d - b.d);
+  return { list: out.slice(0, LIVE_MAX_SECTIONS), sw, sh, total: out.length };
+}
+
+// 相机一动就补拉（去抖 160 ms）：只靠 1 Hz 定时器时，拖出画面会看到「空一块等一秒」。
+let livePullTimer = 0;
+function schedulePull(delay) {
+  if (!LIVE || !live) return;
+  clearTimeout(livePullTimer);
+  livePullTimer = setTimeout(() => { livePullTimer = 0; pullVisible().catch(() => {}); }, delay == null ? 160 : delay);
+}
+
+async function pullVisible() {
+  if (!live || livePulling) return 0;
+  livePulling = true;
+  const first = livePulls === 0;
+  const t0 = performance.now();
+  // 先把视口（含一圈）用到的图集解码起来：chunk build 里的 await 大头就是首次解码。
+  try {
+    const vwT = cv.width / (cam.z * dpr), vhT = cv.height / (cam.z * dpr);
+    tex.prefetch(cam.x - 32, cam.y - 32, vwT + 64, vhT + 64);
+  } catch { /* 预取失败不影响主流程 */ }
+  const v = visibleSections();
+  let cells = 0, got = 0, changed = 0, decodeMs = 0, skipped = 0;
+  try {
+    // 先问版本号：只有版本变了才去下 420 KB 的段。这是远程链路能用的前提（1 Hz × 16 段 = 6.7 MB/s 本地无所谓，公网就废了）。
+    let vers = null;
+    if (live.versions && liveVerOk) {
+      let sx0 = 1e9, sy0 = 1e9, sx1 = -1, sy1 = -1;
+      for (const { sx, sy } of v.list) { if (sx < sx0) sx0 = sx; if (sy < sy0) sy0 = sy; if (sx > sx1) sx1 = sx; if (sy > sy1) sy1 = sy; }
+      try {
+        const tv = performance.now();
+        vers = await live.versions(sx0, sy0, sx1, sy1);
+        liveVerMs = performance.now() - tv;
+      } catch (e) { liveVerOk = false; vers = null; }
+    }
+    const dirtyRects = [];
+    for (const { sx, sy } of v.list) {
+      const key = sx + ',' + sy;
+      if (vers) {
+        const nv = vers.get(key) | 0;
+        if (nv !== 0 && liveSecVer.get(key) === nv) { skipped++; got++; continue; }
+        liveSecVer.set(key, nv);
+      }
+      const s = await live.section(sx, sy);
+      got++; decodeMs += s.ms;
+      if (s.unchanged) continue;
+      changed++;
+      cells += s.cells;
+      // 分段边界会改变邻块的选帧/液体形状，作废时外扩 1 格即可覆盖
+      dirtyRects.push([sx * v.sw - 1, sy * v.sh - 1, s.w + 2, s.h + 2]);
+    }
+    // 收齐后一次性作废：让 pump() 按并发上限排一次队，而不是每段都触发重建
+    for (const r of dirtyRects) tex.invalidate(r[0], r[1], r[2], r[3]);
+    // 低缩放位图（小地图配色）的增量：只重画这些脏矩形，不再整图重建（ROI 3）。
+    // 一次 200×150 段约 15 ms（含光照），整图重建是 1.5–2.7 s。
+    if (bitmap && mapPainter && dirtyRects.length) {
+      const t1 = performance.now();
+      for (const r of dirtyRects) mapPainter.paintRect(r[0], r[1], r[0] + r[2], r[1] + r[3]);
+      liveMapPatchMs += performance.now() - t1;
+      liveMapPatchN += dirtyRects.length;
+    } else if (changed && bitmap) liveMapStale = true;   // 还没建好增量绘制器时退回整图重建（见 draw）
+    livePulls++; liveCells = cells; liveMs = performance.now() - t0; liveDecodeMs = decodeMs; liveSkipped = skipped;
+    liveChanged = first ? 0 : changed;
+    if (!first) liveTotalChanged += changed;
+    liveErr = "";
+  } catch (err) {
+    liveErr = String(err.message || err);
+    $("sbServer").textContent = "实时断开";
+  } finally {
+    livePulling = false;
+    dirty = true;
+  }
+  return got;
+}
+
+
+// —— 实时模式的整图小地图 ——
+// 贴图路径只在 ≥TEX_MIN_Z 时可用；再往外缩需要「一格一像素」的配色位图。
+// 服务端没有现成的整图端点，这里按段全量拉一次（4200×1200 = 21×8 = 168 段）再跑 MapHelper 配色。
+// 拉完就能像离线一样缩放/拖动；之后的变化靠 1 Hz 的视口轮询，低位缩放的位图暂不增量更新（已知限制）。
+async function ensureLiveMap() {
+  if (!LIVE || !live || bitmap || liveMapBusy || !world) return;
+  // 失败后 30 s 内不重试，否则 draw() 每帧都会重新拉 168 段
+  if (liveMapTried && performance.now() - liveMapTried < 30000) return;
+  liveMapBusy = true;
+  const sw = world.sectionW || 200, sh = world.sectionH || 150;
+  const nsx = Math.ceil(world.w / sw), nsy = Math.ceil(world.h / sh);
+  liveMapTotal = nsx * nsy; liveMapDone = 0; liveMapMs = 0;
+  try {
+    const todo = [];
+    for (let sy = 0; sy < nsy; sy++) for (let sx = 0; sx < nsx; sx++) todo.push([sx, sy]);
+    // 并发 4：回环下单段 420 KB 左右，4 路已经能把 168 段压到几秒内
+    let next = 0;
+    const worker = async () => {
+      while (next < todo.length) {
+        const [sx, sy] = todo[next++];
+        try { await live.section(sx, sy); } catch (e) { liveErr = String(e.message || e); }
+        liveMapDone++;
+        if (liveMapDone % 8 === 0) $("sbRight").textContent = "整图 " + liveMapDone + "/" + liveMapTotal + " 段…";
+      }
+    };
+    await Promise.all([worker(), worker(), worker(), worker()]);
+    // 整图先全量画一次；之后的变化走 paintRect 增量（ROI 3）。
+    const t0 = performance.now();
+    rebuildMapFull();
+    liveMapMs = performance.now() - t0;
+    liveMapPatchMs = 0; liveMapPatchN = 0;
+    // 位图就绪后重算分块：贴图模式下没差别，但从低位缩放回来时天空锚点更准
+    tex.refreshSky();
+    liveMapStale = false;
+    dirty = true;
+  } catch (e) {
+    liveErr = String(e.message || e);
+  } finally {
+    liveMapBusy = false;
+    if (!bitmap) liveMapTried = performance.now();
+    dirty = true;
+  }
+}
+
+// —— 实体层：/entities 快照（10 Hz 覆盖式），画在 #ov 上，与贴图分块互不影响 ——
+let ents = null, entsSig = "", entTab = "player", entsPaused = false;
+// —— TShock REST（人/服务器）：服务器标签页用 ——
+let rest = null, restSig = "", restInfo = null, restPlayers = [], restErr = "", restBusy = false, restTimer = 0;
+let restLines = [];   // 操作日志：随面板一起重绘，别直接往 DOM 里塞（会被 renderServer 覆盖）
+let restBaseInput = "";  // 用户填的原始地址，面板里回显它而不是展开后的绝对地址
+const REST_KEY = "mv.rest", TOKEN_KEY = "mv.token";
+// 实体插值：服务端 10 Hz 覆盖式快照，60 fps 直接画会看到 100 ms 一跳。
+// 存住上一帧的坐标，绘制时按「距本次快照过去的时间 / 100ms」线性插值。
+let entsPrev = null, entsT1 = 0;
+
+async function pullEntities() {
+  if (!live || entsPaused) return;
+  try {
+    const r = await fetch(live.base + "entities" + (LIVE_TOKEN ? "?token=" + encodeURIComponent(LIVE_TOKEN) : ""),
+      { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const prevSnap = ents;
+    ents = await r.json();
+    ents.err = "";
+    if (prevSnap && prevSnap.players) {
+      const mk = (arr) => { const m = new Map(); for (const e of arr) m.set(e.i, { x: e.x, y: e.y }); return m; };
+      entsPrev = { players: mk(prevSnap.players), npc: mk(prevSnap.npc || []), items: mk(prevSnap.items || []) };
+    } else entsPrev = null;
+    entsT1 = performance.now();
+    if (typeof ents.time === "number") {
+      serverClock = { t: ents.time, day: !!ents.dayTime };
+      applyServerClock(false);
+    }
+  } catch (err) { ents = { players: [], npc: [], items: [], err: String(err.message || err) }; }
+  refreshEntityUi();
+}
+
+function refreshEntityUi() {
+  if (!ents) return;
+  const np = ents.players.length;
+  const nn = ents.npc.filter(n => !n.town && !n.friendly).length;
+  $("nPlayer").textContent = np;
+  $("nNpc").textContent = nn;
+  $("nItem").textContent = ents.items.length;
+  $("nProj").textContent = (ents.projectiles || []).length;
+  $("online").textContent = ents.online;
+  $("capacity").textContent = ents.capacity;
+  const sig = entTab + "|" + np + "|" + ents.npc.length + "|" + (ents.players.map(p => p.name + p.hp + p.dead).join(","));
+  if (sig === entsSig) return;
+  entsSig = sig;
+  renderList();
+}
+
+function renderList() {
+  const box = $("list");
+  if (entTab === "server") { renderServer(box); return; }
+  if (!ents) return;
+  if (ents.err) { box.innerHTML = '<div class="empty">实体接口不可用：' + ents.err + "</div>"; return; }
+  const row = (av, nm, sub, hp, cls) =>
+    '<div class="row' + (cls || "") + '"><div class="av">' + av + '</div><div class="who"><div class="nm">' + nm +
+    '</div><div class="sub">' + sub + '</div></div>' + (hp == null ? "" :
+      '<div class="hp"><i style="width:' + Math.max(0, Math.min(100, hp)) + '%"></i></div>') + '</div>';
+  let h = "";
+  if (entTab === "player") {
+    if (!ents.players.length) h = '<div class="empty">当前没有玩家在线。</div>';
+    for (const p of ents.players) {
+      const x = Math.round(p.x / 16), y = Math.round(p.y / 16);
+      h += row(Esc(p.name.slice(0, 1)), Esc(p.name) + (p.pvp ? ' <span style="color:#e0596b">PVP</span>' : ""),
+        x + ", " + y + (p.dead ? " · 死亡" : ""), p.max ? p.hp / p.max * 100 : 0, p.dead ? " dead" : "");
+    }
+  } else if (entTab === "npc") {
+    const live2 = ents.npc.filter(n => !n.town);
+    if (!live2.length) h = '<div class="empty">当前没有活跃 NPC。</div>';
+    for (const n of live2.slice(0, 200)) {
+      h += row(Esc(n.name.slice(0, 1)), Esc(n.name) + (n.boss ? ' <span style="color:#e0596b">Boss</span>' : ""),
+        Math.round(n.x / 16) + ", " + Math.round(n.y / 16), n.max ? n.hp / n.max * 100 : 0);
+    }
+    const town = ents.npc.filter(n => n.town);
+    if (town.length) h += '<div class="empty">城镇 NPC（' + town.length + '）：' + town.map(n => Esc(n.name)).join("、") + "</div>";
+  } else {
+    h = '<div class="empty">日志页暂未接入（等插件推送事件流）。</div>';
+  }
+  box.innerHTML = h;
+}
+
+// —— 服务器面板（TShock REST）：只管人/服务器，世界与实体走插件 ——
+function restDefaults() {
+  let base = Q.get("rest") || localStorage.getItem(REST_KEY) || "";
+  // 默认走同源反代（TShock 不返回 CORS 头，直连会被浏览器拦）
+  if (!base) base = "/rest/";
+  const token = Q.get("token") || localStorage.getItem(TOKEN_KEY) || "";
+  return { base, token };
+}
+
+function restConnect(base, token, remember) {
+  restErr = ""; restInfo = null; restPlayers = []; restBusy = false;
+  try {
+    rest = createRest({ base: base.trim(), token: (token || "").trim() });
+  } catch (e) {
+    rest = null; restErr = String(e.message || e); restSig = "";
+    if (entTab === "server") renderList();
+    return;
+  }
+  restBaseInput = base.trim();
+  if (remember) { localStorage.setItem(REST_KEY, base.trim()); localStorage.setItem(TOKEN_KEY, (token || "").trim()); }
+  restSig = "";
+  if (entTab === "server") renderList();
+  restRefresh();
+}
+
+async function restRefresh() {
+  if (!rest || restBusy) return;
+  restBusy = true;
+  try {
+    const st = await rest.status();
+    const pl = await rest.players();
+    restInfo = st; restPlayers = pl; restErr = "";
+  } catch (e) {
+    restErr = String(e.message || e);
+  } finally {
+    restBusy = false;
+  }
+  restSig = "";
+  if (entTab === "server") renderList();
+}
+
+function restLog(text, bad) {
+  restLines.unshift({ t: new Date().toLocaleTimeString("zh-CN", { hour12: false }), text: String(text), bad: !!bad });
+  if (restLines.length > 60) restLines.length = 60;
+  const el = $("restLog");
+  if (el) el.innerHTML = restLinesHtml();
+}
+
+function restLinesHtml() {
+  return restLines.map(l => '<div class="restline' + (l.bad ? " bad" : "") + '">' + Esc(l.t + " · " + l.text) + "</div>").join("");
+}
+
+async function restAct(name, why) {
+  if (!rest) return;
+  try {
+    const r = await why();
+    const ok = r && (r.message || r.success || r.response) ? String(r.message || r.success || r.response) : "已完成";
+    restLog(name + "：" + ok);
+  } catch (e) {
+    restLog(name + " 失败：" + String(e.message || e), true);
+  }
+  restRefresh();
+}
+
+function renderServer(box) {
+  const d = restDefaults();
+  const base = rest ? (restBaseInput || rest.base) : d.base;
+  const token = localStorage.getItem(TOKEN_KEY) || d.token || "";
+  let h = '<div class="restbox">'
+    + '<label>REST 地址<input id="restUrl" value="' + Esc(base) + '" placeholder="/rest/（同源反代）或 http://127.0.0.1:7878/"></label>'
+    + '<label>令牌<input id="restToken" value="' + Esc(token) + '" placeholder="tshock/config.json 里的 ApplicationRestTokens"></label>'
+    + '<div class="restrow"><button class="btn" id="restGo">连接</button>'
+    + (rest ? '<button class="btn ghost" id="restOff">断开</button>' : "")
+    + '</div></div>';
+  if (restErr) h += '<div class="empty">REST 错误：' + Esc(restErr) + "</div>";
+  if (restInfo) {
+    const st = restInfo;
+    h += '<div class="restcard">'
+      + '<div class="k">服务器</div><div class="v">' + Esc(st.serverversion || "—") + ' · TShock ' + Esc(st.tshockversion || "—") + "</div>"
+      + '<div class="k">世界</div><div class="v">' + Esc(st.world || "—") + "</div>"
+      + '<div class="k">在线</div><div class="v">' + (st.playercount ?? "—") + " / " + (st.maxplayers ?? "—") + "</div>"
+      + '<div class="k">运行</div><div class="v">' + Esc(st.uptime || "—") + "</div>"
+      + "</div>";
+  }
+  if (rest && restPlayers.length) {
+    h += '<div class="restsub">在线玩家（' + restPlayers.length + "）</div>";
+    for (const pl of restPlayers) {
+      const nm = pl.nickname || pl.name || "?";
+      const sub = (pl.group || "—") + (pl.ip ? " · " + pl.ip : "") + (pl.muted ? " · 已静音" : "");
+      h += '<div class="restrow"><div class="who"><div class="nm">' + Esc(nm) + '</div><div class="sub">' + Esc(sub) + "</div></div>"
+        + '<button class="btn mini" data-rest="kick" data-name="' + Esc(nm) + '">踢</button>'
+        + '<button class="btn mini" data-rest="ban" data-name="' + Esc(nm) + '">封</button>'
+        + '<button class="btn mini" data-rest="mute" data-name="' + Esc(nm) + '" data-muted="' + (pl.muted ? 1 : 0) + '">' + (pl.muted ? "解禁" : "禁言") + "</button>"
+        + "</div>";
+    }
+  } else if (rest && !restErr) {
+    h += '<div class="empty">当前没有玩家在线。</div>';
+  }
+  if (rest) {
+    h += '<div class="restbox"><label>广播<input id="restMsg" placeholder="发给全服的公告"></label>'
+      + '<div class="restrow"><button class="btn" id="restSend">发送</button></div></div>';
+  }
+  h += '<div class="restlog" id="restLog">' + restLinesHtml() + "</div>";
+  box.innerHTML = h;
+
+  const go = $("restGo");
+  if (go) go.addEventListener("click", () => restConnect($("restUrl").value, $("restToken").value, true));
+  const off = $("restOff");
+  if (off) off.addEventListener("click", () => { rest = null; restInfo = null; restPlayers = []; restErr = ""; restSig = ""; renderList(); });
+  const send = $("restSend");
+  if (send) send.addEventListener("click", () => {
+    const msg = $("restMsg").value.trim();
+    if (msg) restAct("广播", () => rest.broadcast(msg)).then(() => { const m = $("restMsg"); if (m) m.value = ""; });
+  });
+  for (const b of box.querySelectorAll("button[data-rest]")) {
+    b.addEventListener("click", () => {
+      const nm = b.dataset.name;
+      const kind = b.dataset.rest;
+      if (kind === "kick") {
+        if (confirm("踢出 " + nm + "？")) restAct("踢出 " + nm, () => rest.kick(nm, "Kicked by admin"));
+      } else if (kind === "ban") {
+        const reason = prompt("封禁 " + nm + " 的理由：", "Banned by admin");
+        if (reason != null) restAct("封禁 " + nm, () => rest.ban(nm, reason || "Banned by admin"));
+      } else if (kind === "mute") {
+        if (b.dataset.muted === "1") restAct("解禁 " + nm, () => rest.unmute(nm));
+        else restAct("禁言 " + nm, () => rest.mute(nm));
+      }
+    });
+  }
+}
+const Esc = (s) => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+// 每帧画到 #ov（不参与贴图分块的 dirty 判定，便宜）
+function drawEntities() {
+  if (!ov.width) return;
+  const W = ov.width, H = ov.height;
+  octx.setTransform(1, 0, 0, 1, 0, 0);
+  octx.clearRect(0, 0, W, H);
+  if (!ents || !world) return;
+  const s = cam.z * dpr, k = cam.z;
+  const tintBoxes = [];   // 前景液体只染这些世界像素盒内的精灵（见 drawLiquidOverlay）
+  // 插值系数：刚拿到快照时 0（画上一次的位置），100 ms 后 1（画这次的）
+  const al = entsT1 ? Math.min(1, (performance.now() - entsT1) / 100) : 1;
+  const lp = (m, e) => {
+    const q = m && m.get(e.i);
+    return q ? [q.x + (e.x - q.x) * al, q.y + (e.y - q.y) * al] : [e.x, e.y];
+  };
+  const toPx = (wx, wy) => [(wx / 16 - cam.x) * s, (wy / 16 - cam.y) * s];
+  const ring = (x, y, r, color, fill) => {
+    octx.beginPath(); octx.arc(x, y, r, 0, Math.PI * 2);
+    if (fill) { octx.fillStyle = color; octx.fill(); } else { octx.strokeStyle = color; octx.lineWidth = 1.6 * dpr; octx.stroke(); }
+  };
+  // 通用：贴图按「竖直条带取第 0 帧」画，锚点是命中盒中心；没就绪就画圆点
+  // 原版帧尺寸 = （贴图宽, 贴图高 / 帧数），见 Main.cs:2048 npcFrameCount 与 Projectile.cs:17830 附近 frame 构造
+  // 实体亮度：直接采地形光照（16 格一块缓存），C 档（关光照）不压暗
+  const lightOf = (cxPx, cyPx) => {
+    if (!tex || tex.lightMode === "C") return 1;
+    const v = tex.lightAt(Math.floor(cxPx / 16), Math.floor(cyPx / 16));
+    return Math.max(0.12, Math.min(1, v * 1.2));
+  };
+  // 动画：按时间轮播帧（NPC 的 FindFrame 依赖 AI 状态，这里只做视觉近似）
+  const animFrame = (frames, id, cxPx, cyPx) => {
+    const n = Math.max(1, frames | 0);
+    if (n === 1) return 0;
+    const off = ((id * 37 + Math.floor(cxPx / 16) * 11 + Math.floor(cyPx / 16) * 7) % n + n) % n;
+    return (Math.floor(performance.now() / 130) + off) % n;
+  };
+  const drawSprite = (kind, id, cxPx, cyPx, frames, fallback) => {
+    const img = entitySprite(kind, id);
+    if (spriteReady(img)) {
+      const fw = img.naturalWidth;
+      const n = Math.max(1, frames | 0);
+      const fh = img.naturalHeight / n;
+      const dw = (fw / 16) * s, dh = (fh / 16) * s;
+      const bright = lightOf(cxPx, cyPx);
+      octx.imageSmoothingEnabled = cam.z < 16;
+      octx.filter = bright < 0.995 ? "brightness(" + bright.toFixed(3) + ")" : "none";
+      octx.drawImage(img, 0, animFrame(n, id, cxPx, cyPx) * fh, fw, fh,
+        (cxPx / 16 - cam.x) * s - dw / 2, (cyPx / 16 - cam.y) * s - dh / 2, dw, dh);
+      octx.filter = "none";
+      return true;
+    }
+    if (fallback) fallback();
+    return false;
+  };
+  // 掉落物：贴图（16×16）或小方块
+  for (const it of ents.items) {
+    const ip = lp(entsPrev && entsPrev.items, it);
+    const [x, y] = toPx(ip[0], ip[1]);
+    if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue;
+    tintBoxes.push([ip[0], ip[1], ip[0] + 16, ip[1] + 16]);
+    drawSprite("item", it.type, ip[0] + 8, ip[1] + 8, 1, () => {
+      octx.fillStyle = "rgba(224,184,77,.9)";
+      const q = 3.2 * dpr;
+      octx.fillRect(x - q / 2, y - q / 2, q, q);
+    });
+  }
+  // 弹幕：贴图（宽度按服务端给的 w/h），没贴图就小点
+  for (const pr of (ents.projectiles || [])) {
+    const pp = lp(entsPrev && entsPrev.projectiles, pr);
+    const [x, y] = toPx(pp[0] + pr.w / 2, pp[1] + pr.h / 2);
+    if (x < -40 || y < -40 || x > W + 40 || y > H + 40) continue;
+    tintBoxes.push([pp[0], pp[1], pp[0] + (pr.w || 16), pp[1] + (pr.h || 16)]);
+    drawSprite("projectile", pr.type, pp[0] + (pr.w || 16) / 2, pp[1] + (pr.h || 16) / 2, PROJ_FRAME_COUNT[pr.type] || 1, () => {
+      ring(x, y, 2.2 * dpr, pr.hostile ? "rgba(255,140,90,.9)" : "rgba(180,220,255,.9)", true);
+    });
+  }
+  // NPC：贴图（Boss 加环），没贴图退回圆点
+  for (const n of ents.npc) {
+    const np = lp(entsPrev && entsPrev.npc, n);
+    const [x, y] = toPx(np[0] + n.w / 2, np[1] + n.h / 2);
+    if (x < -60 || y < -60 || x > W + 60 || y > H + 60) continue;
+    const dot = () => ring(x, y, (n.town ? 2.6 : 3.4) * dpr, n.town ? "rgba(150,200,150,.85)" : n.friendly ? "rgba(120,200,255,.95)" : "rgba(224,89,107,.95)", true);
+    tintBoxes.push([np[0], np[1], np[0] + n.w, np[1] + n.h]);
+    drawSprite("npc", n.type, np[0] + n.w / 2, np[1] + n.h / 2, NPC_FRAME_COUNT[n.type] || 1, dot);
+    if (n.boss) ring(x, y, 8 * dpr, "rgba(224,89,107,.55)", false);
+  }
+  // 玩家：青点 + 名字（名字延后到前景液体之后再画，免得被染色）
+  const labels = [], markers = [];
+  for (const p of ents.players) {
+    const pp = lp(entsPrev && entsPrev.players, p);
+    const [x, y] = toPx(pp[0], pp[1]);
+    if (x < -60 || y < -60 || x > W + 60 || y > H + 60) continue;
+    tintBoxes.push([pp[0] - 8, pp[1] - 8, pp[0] + 8, pp[1] + 8]);
+    ring(x, y, 4.2 * dpr, p.dead ? "rgba(160,160,170,.8)" : "rgba(77,212,196,.98)", true);   // 圆点先画，会被前景液体染色
+    markers.push([p, x, y]);   // 外圈/名字在液体之后画，保证标记仍可辨认
+  }
+  // 前景液体盖实体：vanilla 的液体前景那趟在实体之后合成（Main.cs:59111-59126）。
+  // 用 source-atop 只染已画出的精灵像素，不重复叠到地形液体上；返回染了几格供调试。
+  const liqCells = LIQOVER_ON ? drawLiquidOverlay(octx, world, cam, s, tintBoxes) : 0;
+  if (window.__mv) window.__mv.liqOverlayCells = liqCells;
+  for (const [p, x, y] of markers) {
+    ring(x, y, 7 * dpr, p.dead ? "rgba(160,160,170,.25)" : "rgba(77,212,196,.35)", false);
+    if (k >= 3.5) labels.push([p.name, x, y]);
+  }
+  for (const [name, x, y] of labels) {
+    octx.font = (11 * dpr) + "px system-ui, sans-serif";
+    octx.textAlign = "center"; octx.textBaseline = "bottom";
+    octx.lineWidth = 3 * dpr; octx.strokeStyle = "rgba(0,0,0,.65)";
+    octx.strokeText(name, x, y - 9 * dpr);
+    octx.fillStyle = "#e9f6f4";
+    octx.fillText(name, x, y - 9 * dpr);
+  }
+}
+
+function applyCamParams() {
+  if (Q.has("light")) {
+    const m = Q.get("light").toUpperCase();
+    if (m === "A" || m === "B" || m === "C") {
+      tex.setLightMode(m);
+      $("lightBtn").classList.toggle("on", m !== "C");
+      $("lightBtn").title = LIGHT_LABEL[m] + "（点击切换）";
+    }
+  }
+  if (Q.has("time")) {
+    const h = Math.max(0, Math.min(24, Number(Q.get("time"))));
+    setClockUI(h);
+    tex.setTime(h);
+    appliedHour = h;
+  }
+  if (Q.has("z")) cam.z = Math.min(ZMAX, Math.max(zminNow(), Number(Q.get("z"))));
+  if (Q.has("x")) cam.x = Number(Q.get("x")) - (viewSize().w / cam.z) / 2;
+  if (Q.has("y")) cam.y = Number(Q.get("y")) - (viewSize().h / cam.z) / 2;
+  dirty = true; updateZoom();
+}
+
+// —— 载入 ——
+(async () => {
+  try {
+    const t0 = performance.now();
+    if (LIVE) {
+      const conn = await connectLive(LIVE, LIVE_TOKEN);
+      live = conn; world = conn.world; bitmap = null; surface = null;
+      tex = createTexRenderer(world, { torchAnimation: TORCH_ON, waterfall: FALL_ON, liquidAnimation: WAVE_ON });
+      if (FALL_ON) preloadWaterfalls();
+      const biome = createBackground(world);
+      bg = createSurfaceBg(world, () => { dirty = true; }, (x, y) => biome.pick(x, y).style);
+      depth = createDepthBackground(world, () => { dirty = true; });
+      applyBgBright(localStorage.getItem(BG_KEY) || 1, false);
+      clouds = createClouds(world);
+      window.__mv = { get world() { return world; }, get cam() { return cam; }, tex, bg, biome, live: conn, get mapPainter() { return mapPainter; },
+        get mini() { return { stale: liveMapStale, at: Math.round(liveMapRebuildAt), now: Math.round(performance.now()), ms: liveMapMs, patchN: liveMapPatchN, patchMs: liveMapPatchMs, hour: appliedHour }; },
+        get falls() { return tex.waterfallStats; },
+        get ents() { return ents; }, setEnts(e) { ents = e; entsSig = ""; refreshEntityUi(); },
+        pauseEnts(b) { entsPaused = !!b; }, get timeSync() { return timeSync; }, setSync,
+        get rest() { return rest ? { base: rest.base, info: restInfo, players: restPlayers } : null; },
+        setRestPlayers(list) { restPlayers = list; if (entTab === "server") renderList(); },
+        setServerClock(t, day) { serverClock = { t, day: !!day }; applyServerClock(true); } };
+      tex.onBuilt(() => { dirty = true; });
+      $("worldName").textContent = world.name + " · " + world.w + "×" + world.h;
+      $("sbServer").textContent = "实时 " + LIVE.replace(/^https?:\/\//, "").replace(/\/$/, "");
+      $("sbVersion").textContent = "Terraria 1.4.6.1（实时 插件 v" + (conn.hello.version || "?") + "）";
+      $("sbRight").textContent = "已连接，正在拉取分段…";
+      $("sideEmpty").textContent = "实时模式：分段数据来自服务端插件，实体（玩家/NPC/掉落物）尚未接入。";
+      resize();
+      if (Q.has("z") || Q.has("x") || Q.has("y")) { fit(); applyCamParams(); }
+      else {
+        // 实时默认：1 格 = 16px（游戏原生），落在世界中心偏地表处
+        cam.z = 16;
+        cam.x = world.w / 2 - (viewSize().w / cam.z) / 2;
+        cam.y = (world.skyY || world.h * 0.3) - (viewSize().h / cam.z) / 2;
+        updateZoom();
+      }
+      setSync(!Q.has("time"));   // 实时模式默认跟随服务器时间（?time= 可强制手动）
+      clampCam();
+      await pullVisible(true);
+      tex.refreshSky();              // 第一次拿到数据后定地表线（之后 15 s 刷一次）
+      setInterval(() => pullVisible(), 1000);
+      setInterval(() => { tex.refreshSky(); }, 15000);
+      pullEntities();
+      setInterval(pullEntities, 100);   // 实体 10 Hz 覆盖式快照
+      setInterval(() => {
+        const st = tex.stats(), { sources, ms: fallsMs } = tex.waterfallStats;
+        $("sbRight").textContent = "轮询 " + livePulls + (liveVerOk ? " · 跳过 " + liveSkipped + " 段" : "") + " · 变化段 " + liveChanged + (liveTotalChanged ? "（累计 " + liveTotalChanged + "）" : "") + " · " + liveCells.toLocaleString() + " 格 · " + liveMs.toFixed(0) + "ms（解码 " + liveDecodeMs.toFixed(1) + "ms）"
+          + " · 贴图块 " + st.chunks + " · 光照 " + (LIGHT_LABEL[st.light] || st.light) + " " + st.lightMs + "ms"
+          + (bitmap ? " · 整图 " + liveMapMs.toFixed(0) + "ms" : liveMapBusy ? " · 整图 " + liveMapDone + "/" + liveMapTotal : "")
+          + (FALL_ON && sources ? " · 瀑布 " + sources + " 条 " + fallsMs.toFixed(1) + "ms" : "")
+          + (liveErr ? " · 错误 " + liveErr : "");
+        $("sbWorld").textContent = "方块 " + world.activeCount.toLocaleString();
+      }, 800);
+      return;
+    }
+    // —— 离线：直接读 /world.wld ——
+    const res = await loadWorld("/world.wld");
+    world = res.world; surface = res.surface;
+    burnNote = res.burned ? " · 烧草 " + res.burned.toLocaleString() + " 格 " + res.burnMs.toFixed(0) + "ms" : "";
+    $("timeSync").style.display = "none";   // 离线没有服务端时刻，同步按钮无意义
+    // 地表高度（天空渐变的锚点）
+    let sm = 0, sc = 0;
+    for (let x = 0; x < world.w; x++) { if (surface[x] > 0 && surface[x] < world.h) { sm += surface[x]; sc++; } }
+    world.skyY = sc ? sm / sc : world.h * 0.3;
+    tex = createTexRenderer(world, { torchAnimation: TORCH_ON, waterfall: FALL_ON, liquidAnimation: WAVE_ON });
+    if (FALL_ON) preloadWaterfalls();
+    const biome = createBackground(world);
+    bg = createSurfaceBg(world, () => { dirty = true; }, (x, y) => biome.pick(x, y).style);
+    depth = createDepthBackground(world, () => { dirty = true; });
+    applyBgBright(localStorage.getItem(BG_KEY) || 1, false);
+    clouds = createClouds(world);
+    bitmap = res.canvas;
+    window.__mv = { get world() { return world; }, get cam() { return cam; }, tex, bg, biome, clouds,
+      get mapPainter() { return mapPainter; },
+      get falls() { return tex.waterfallStats; },
+      get ents() { return ents; }, setEnts(e) { ents = e; entsSig = ""; refreshEntityUi(); },
+      get rest() { return rest ? { base: rest.base, info: restInfo, players: restPlayers } : null; },
+      setRestPlayers(list) { restPlayers = list; if (entTab === "server") renderList(); } };
+    tex.onBuilt(() => { dirty = true; });
+    $("worldName").textContent = world.name + " · " + world.w + "×" + world.h;
+    $("sbVersion").textContent = "Terraria 1.4.6.1（世界 v" + world.version + "）";
+    $("sbWorld").textContent = "方块 " + world.activeCount.toLocaleString();
+    $("sbRight").textContent = "解析 " + res.parseMs.toFixed(0) + "ms · 配色 " + res.paintMs.toFixed(0) + "ms · " + (res.bytes / 1048576).toFixed(1) + "MB" + burnNote;
+    setInterval(() => {
+      const st = tex.stats(), { sources, ms: fallsMs } = tex.waterfallStats;
+      if (!st.built) return;
+      $("sbRight").textContent = "贴图块 " + st.chunks + " · 累计 " + st.built + " 块 · " + st.buildMs + "ms"
+        + " · 光照 " + (LIGHT_LABEL[st.light] || st.light) + " " + st.lightMs + "ms"
+        + (FALL_ON ? " · 瀑布 " + sources + " 条 " + fallsMs.toFixed(1) + "ms" : "")
+        + " · 缺图 " + st.failed + burnNote;
+    }, 800);
+    resize(); fit(); applyCamParams();
+  } catch (err) {
+    $("worldName").textContent = "未连接";
+    $("sbRight").textContent = String(err.message || err);
+    if (window.__err) window.__err.push("load: " + String(err && err.stack || err));
+  }
+})();
+
+// —— 帧率 ——
+let frames = 0, t0 = performance.now();
+(function loop(t) {
+  frames++;
+  if (t - t0 > 500) { $("fps").textContent = Math.round(frames * 1000 / (t - t0)); frames = 0; t0 = t; }
+  requestAnimationFrame(loop);
+})(t0);
+
+addEventListener("resize", () => { dpr = Math.min(devicePixelRatio || 1, 2); dirty = true; });
+requestAnimationFrame(tick);
+
+// —— 水面动画（可选，默认关）：?anim=1 时每帧叠一层随时间起伏的高光带（tex.drawWaves）。
+// 注意：不要再「推进水体贴图动画帧 + 重建分块」——分块是一个个重建的，相邻块会落在不同帧上，
+// 水面会出现竖直接缝；而且每块重建约 70ms，帧率会掉到 40-50。 ——
+</script>
+</body>
+</html>

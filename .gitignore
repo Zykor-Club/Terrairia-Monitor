@@ -1,0 +1,24 @@
+# 依赖
+node_modules/
+
+# 构建产物
+tauri/target/
+shell/obj/
+shell/bin/
+plugin/obj/
+plugin/bin/
+electron/
+
+# 游戏素材：版权属 Re-Logic，不入库，用 tools/build-assets.mjs 从本机安装生成
+client/assets/**/*.png
+!client/assets/README.md
+
+# 测试截图（本地保留，不入库）
+mockups/
+
+# 编辑器与系统
+.vs/
+.idea/
+*.user
+Thumbs.db
+.DS_Store

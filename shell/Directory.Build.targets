@@ -1,0 +1,12 @@
+<Project>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'MapViewer.Shell'">
+    <!-- 发布时沿用 Web UI 的目录布局，不打包本机的世界存档。 -->
+    <Content Include="../client/index.html;../client/src/**/*;../client/assets/**/*"
+             Exclude="../client/**/*.wld;../client/**/*.wld.bak">
+      <Link>client/%(RecursiveDir)%(Filename)%(Extension)</Link>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+    <Content Update="../client/src/**/*" Link="client/src/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Content Update="../client/assets/**/*" Link="client/assets/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>
